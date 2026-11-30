@@ -92,6 +92,8 @@ function catView(r) {
   const years = cat.years;
   const year = r.year && years.includes(r.year) ? r.year : null;
   state.list = year ? all.filter((p) => p.year === year) : all;
+  const key = `${cat.slug}/${year || ''}`;
+  if (state.albumKey !== key) { state.page = 0; state.albumKey = key; }
   state.filterYear = year;
 
   const chip = (y) => `<a href="#/c/${cat.slug}${y ? '?y=' + y : ''}" ${year === y ? 'aria-current="true"' : ''}>${y ? y + ' 年' : '全部'} <span class="n">${y ? all.filter((p) => p.year === y).length : all.length}</span></a>`;
@@ -104,111 +106,131 @@ function catView(r) {
       <p class="blurb">${esc(cat.blurb)}</p>
       <nav class="chips" aria-label="按年份筛选">${[null, ...years].map(chip).join('')}</nav>
     </header>
-    <div class="wall" id="wall"></div>`;
+    <div class="album" id="album"></div>`;
+}
+
+// 相册：桌面一页对开两张，手机一页一张；照片当画心放在纸上，不裁切。
+// 翻页靠按钮、← →、左右滑动。
+const perPage = () => (innerWidth < 900 ? 1 : 2);
+
+function pageHTML(p, side) {
+  if (!p) return `<div class="leaf ${side} is-empty" aria-hidden="true"></div>`;
+  return `<div class="leaf ${side}">
+    <a href="#/p/${p.id}" aria-label="${esc(p.alt)}">
+      <span class="leaf-fill" style="background-image:url('${p.lqip}')"></span>
+      <picture><source type="image/avif" srcset="${avifset(p)}" sizes="(max-width: 900px) 96vw, 44vw"><img src="${mid(p)}" srcset="${srcset(p)}" sizes="(max-width: 900px) 96vw, 44vw" alt="${esc(p.alt)}" width="${p.w}" height="${p.h}" loading="eager" decoding="async"></picture>
+    </a>
+    ${p.title ? `<div class="cap">${esc(p.title)}</div>` : ''}
+  </div>`;
+}
+
+function albumHTML(list, idx) {
+  const n = perPage();
+  const pages = Math.max(1, Math.ceil(list.length / n));
+  const page = Math.min(Math.floor(idx / n), pages - 1);
+  const cur = list.slice(page * n, page * n + n);
+  const pct = pages <= 1 ? 1 : page / (pages - 1);
+  return `
+    <div class="album-bar">
+      <span>${list.length} 张</span>
+      <span class="album-progress" aria-hidden="true"><i style="transform:scaleX(${pct.toFixed(3)})"></i></span>
+      <span>${pages} 页</span>
+    </div>
+    <div class="book" id="book" tabindex="0" aria-roledescription="相册" aria-label="第 ${page + 1} 页，共 ${pages} 页">
+      <div class="spread${cur.length === 1 ? ' is-single' : ''}" id="spread">
+        ${pageHTML(cur[0], 'left')}
+        ${cur.length > 1 ? pageHTML(cur[1], 'right') : ''}
+      </div>
+      ${cur.length > 1 ? '<div class="book-gutter" aria-hidden="true"></div>' : ''}
+    </div>
+    <div class="album-nav">
+      <button type="button" class="pg" data-dir="-1" ${page === 0 ? 'disabled' : ''} aria-label="上一页">‹</button>
+      <span class="pg-count">第 <b>${page + 1}</b> / ${pages} 页</span>
+      <button type="button" class="pg" data-dir="1" ${page === pages - 1 ? 'disabled' : ''} aria-label="下一页">›</button>
+    </div>`;
 }
 
 function bindCatView(r) {
   if (r.name !== 'cat' && r.name !== 'photo') return;
-  const wall = document.getElementById('wall');
-  if (!wall) return;
+  const album = document.getElementById('album');
+  if (!album) return;
   const list = state.list;
-  if (!list.length) { wall.innerHTML = '<p class="empty">这一格还空着。</p>'; return; }
+  if (!list.length) { album.innerHTML = '<p class="empty">这一格还空着。</p>'; return; }
 
-  const draw = () => drawWall(wall, list);
-  draw();
-  state.relayout = draw;
-  if (!state.resizeBound) {
-    state.resizeBound = true;
-    let t;
-    addEventListener('resize', () => {
-      clearTimeout(t);
-      t = setTimeout(() => state.relayout && state.relayout(), 140);
+  const pageCount = () => Math.max(1, Math.ceil(list.length / perPage()));
+  state.idx = Math.min(state.idx || 0, list.length - 1);
+
+  const paint = () => {
+    album.innerHTML = albumHTML(list, state.idx);
+    album.querySelectorAll('.pg').forEach((b) => b.addEventListener('click', () => go(Number(b.dataset.dir))));
+    album.querySelectorAll('img').forEach((img) => {
+      if (img.complete) img.classList.add('is-loaded');
+      else img.addEventListener('load', () => img.classList.add('is-loaded'), { once: true });
     });
-  }
-}
-
-// 散墙：每行高度不同、两三张不等；行与行之间左右错开，个别照片上下落差。
-// 同一行等高，所以没有豁口；宽度按内容盒算，缩进从行宽里扣，不会溢出去。
-const hash8 = (s) => {
-  let h = 2166136261;
-  for (const ch of s) { h ^= ch.charCodeAt(0); h = Math.imul(h, 16777619); }
-  return Math.abs(h);
-};
-const HEIGHTS = [420, 240, 360, 200, 300, 260];
-const ALIGN = ['', 'is-indent', '', 'is-right', '', 'is-indent'];
-
-function drawWall(wall, list) {
-  const cs = getComputedStyle(wall);
-  const W0 = wall.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight);
-  const gap = innerWidth < 760 ? 7 : 10;
-  const narrow = innerWidth < 760;
-  const years = [...new Set(list.map((p) => p.year))];
-  let html = '';
-  let n = 0;
-
-  for (const y of years) {
-    const items = list.filter((p) => p.year === y);
-    html += `<div class="year-mark"><span>${y}</span><span>${items.length}</span></div>`;
-    let i = 0;
-    while (i < items.length) {
-      if (narrow) {
-        // 手机上单列，每三张缩一点、错开，别像文件柜
-        const p = items[i];
-        const step = n % 4;
-        const cls = step === 1 ? 'is-indent' : step === 3 ? 'is-right' : '';
-        const pad = cls === 'is-indent' ? 34 : cls === 'is-right' ? 20 : 0;
-        const W = W0 - pad;
-        const h = Math.min(W / p.ar, 520);
-        html += `<div class="hang ${cls}" style="height:${(h + 10).toFixed(1)}px">`;
-        html += `<a class="tile" href="#/p/${p.id}" style="width:${(p.ar * h).toFixed(1)}px;height:${h.toFixed(1)}px" aria-label="${esc(p.alt)}">
-          <span class="tile-fill" style="background-image:url('${p.lqip}')"></span>
-          <picture><source type="image/avif" srcset="${avifset(p)}" sizes="${Math.round(p.ar * h)}px"><img src="${mid(p)}" srcset="${srcset(p)}" sizes="${Math.round(p.ar * h)}px" alt="${esc(p.alt)}" width="${p.w}" height="${p.h}" loading="lazy" decoding="async"></picture>
-        </a>`;
-        html += '</div>';
-        i++; n++;
-        continue;
-      }
-      const cls = ALIGN[n % ALIGN.length];
-      const pad = cls === 'is-indent' ? Math.min(innerWidth * 0.07, 120) : cls === 'is-right' ? Math.min(innerWidth * 0.03, 48) : 0;
-      const W = W0 - pad;
-      const want = HEIGHTS[n % HEIGHTS.length];
-      let take = 0, sum = 0;
-      while (take < 3 && i + take < items.length) {
-        sum += items[i + take].ar; take++;
-        if (take >= 2 && (W - gap * (take - 1)) / sum <= want) break;
-      }
-      if (take === 1 && i + 1 < items.length) { sum += items[i + 1].ar; take = 2; }
-      const row = items.slice(i, i + take);
-      const h = Math.min(want, (W - gap * (take - 1)) / sum);
-      const filled = (row.reduce((x, p) => x + p.ar * h, 0) + gap * (take - 1)) / W;
-      const finalCls = cls || (filled < 0.82 ? 'is-right' : '');
-      html += `<div class="hang ${finalCls}" style="height:${(h + 26).toFixed(1)}px">`;
-      row.forEach((p, j) => {
-        const w = p.ar * h;
-        const mt = j === 0 ? 0 : Math.round(14 + (hash8(p.id) % 26));
-        html += `<a class="tile" href="#/p/${p.id}" style="width:${w.toFixed(1)}px;height:${h.toFixed(1)}px;margin-top:${mt}px" aria-label="${esc(p.alt)}">
-          <span class="tile-fill" style="background-image:url('${p.lqip}')"></span>
-          <picture><source type="image/avif" srcset="${avifset(p)}" sizes="${Math.round(w)}px"><img src="${mid(p)}" srcset="${srcset(p)}" sizes="${Math.round(w)}px" alt="${esc(p.alt)}" width="${p.w}" height="${p.h}" loading="lazy" decoding="async"></picture>
-        </a>`;
+    requestAnimationFrame(() => {
+      const sp = document.getElementById('spread');
+      if (sp) sp.classList.add('is-in');
+    });
+    const book = document.getElementById('book');
+    if (book && !book.dataset.bound) {
+      book.dataset.bound = '1';
+      let x0 = null;
+      book.addEventListener('pointerdown', (e) => { x0 = e.clientX; });
+      book.addEventListener('pointerup', (e) => {
+        if (x0 === null) return;
+        const dx = e.clientX - x0; x0 = null;
+        if (Math.abs(dx) > 48) go(dx < 0 ? 1 : -1);
       });
-      html += '</div>';
-      i += take; n++;
     }
-  }
-  wall.innerHTML = html;
+  };
 
-  const io = new IntersectionObserver((entries) => {
-    for (const e of entries) {
-      if (!e.isIntersecting) continue;
-      e.target.classList.add('in');
-      io.unobserve(e.target);
-    }
-  }, { rootMargin: '0px 0px -6% 0px' });
-  wall.querySelectorAll('.tile').forEach((t) => io.observe(t));
-  wall.querySelectorAll('img').forEach((img) => {
-    if (img.complete) img.classList.add('is-loaded');
-    else img.addEventListener('load', () => img.classList.add('is-loaded'), { once: true });
-  });
+  const go = (dir) => {
+    const n = perPage();
+    const page = Math.floor(state.idx / n) + dir;
+    if (page < 0 || page >= pageCount()) return;
+    state.idx = page * n;
+    const book = document.getElementById('book');
+    if (book && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      book.classList.add(dir > 0 ? 'turn-next' : 'turn-prev');
+      setTimeout(swap, 180);
+    } else swap();
+  };
+
+  const swap = () => {
+    const old = document.getElementById('spread');
+    if (old) old.style.opacity = '0';
+    setTimeout(() => {
+      paint();
+      const sp = document.getElementById('spread');
+      if (sp) sp.classList.add('is-in');
+    }, 130);
+  };
+
+  state.go = go;
+  paint();
+
+  // 换屏宽时按新的每页张数把页码对齐
+  if (state.resizeHandler) removeEventListener('resize', state.resizeHandler);
+  let lastN = perPage(), rt;
+  state.resizeHandler = () => {
+    clearTimeout(rt);
+    rt = setTimeout(() => {
+      const n = perPage();
+      if (n === lastN) return;
+      state.idx = Math.floor(state.idx / lastN) * n;
+      lastN = n;
+      paint();
+    }, 160);
+  };
+  addEventListener('resize', state.resizeHandler);
+
+  if (state.keyHandler) document.removeEventListener('keydown', state.keyHandler);
+  state.keyHandler = (e) => {
+    if (e.target.closest('input, textarea')) return;
+    if (e.key === 'ArrowRight') { e.preventDefault(); go(1); }
+    if (e.key === 'ArrowLeft') { e.preventDefault(); go(-1); }
+  };
+  document.addEventListener('keydown', state.keyHandler);
 }
 
 /* ---------------- 灯箱 ---------------- */
