@@ -5,10 +5,13 @@
   --ink: #161513;
   --muted: #6d675d;
   --line: #d9d3c6;
+  --rule: #d9d3c6;
+  --ink-3: #8e877b;
   --accent: #8a3b2a;
   --gap: 10px;
   --print-shadow: 0 1px 1px rgba(22,21,19,.07), 0 22px 40px -26px rgba(22,21,19,.6);
   --print-edge: inset 0 0 0 1px rgba(22,21,19,.09);
+  --print-shadow-hover: 0 2px 3px rgba(22,21,19,.08), 0 34px 56px -28px rgba(22,21,19,.62);
   --radius: 3px;
   --serif: "Songti SC", "Noto Serif SC", "Source Han Serif SC", Songti, serif;
   --sans: -apple-system, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
@@ -145,25 +148,44 @@ a { color: inherit; text-decoration: none; }
 .chips a[aria-current="true"] { background: var(--ink); border-color: var(--ink); color: var(--paper); }
 
 /* 等高不裁切的行 */
-.wall { max-width: var(--max); margin: 0 auto 4rem; padding: 0 clamp(1rem, 4vw, 3rem); }
-.row { display: flex; gap: var(--gap); margin-bottom: var(--gap); }
-.row a {
-  position: relative; flex: 0 0 auto; overflow: hidden; background: var(--paper-2);
-  display: block; border-radius: var(--radius); box-shadow: var(--print-shadow);
+.wall {
+  max-width: var(--max); margin: 0 auto 5.5rem; padding: 0 clamp(1rem, 4vw, 3rem);
 }
-.row a::after {
+.wall .year-mark {
+  display: flex; align-items: baseline; justify-content: space-between;
+  margin: 2.6rem 0 .8rem; padding-bottom: .5rem; border-bottom: 1px solid var(--rule);
+  font-size: .72rem; letter-spacing: .22em; color: var(--ink-3);
+  font-variant-numeric: tabular-nums;
+}
+.wall .year-mark:first-child { margin-top: .4rem; }
+.wall .hang {
+  display: flex; gap: 10px; align-items: flex-start; margin-bottom: 6px;
+}
+.wall .hang.is-indent { padding-left: clamp(0px, 7vw, 120px); }
+.wall .hang.is-right { justify-content: flex-end; padding-right: clamp(0px, 3vw, 48px); }
+.wall .tile {
+  position: relative; flex: 0 0 auto; display: block; overflow: hidden;
+  border-radius: var(--radius); background: var(--paper-2); box-shadow: var(--print-shadow);
+  opacity: 0; transform: translateY(18px);
+  transition: opacity .7s ease, transform .8s cubic-bezier(.2, .7, .2, 1), box-shadow .35s ease;
+}
+.wall .tile.in { opacity: 1; transform: none; }
+.wall .tile:hover { transform: translateY(-3px); box-shadow: var(--print-shadow-hover); }
+.wall .tile:focus-visible { outline: 2px solid var(--ink); outline-offset: 4px; }
+.wall .tile-fill { position: absolute; inset: 0; background-size: cover; background-position: center; }
+.wall .tile picture { position: relative; display: block; width: 100%; height: 100%; }
+.wall .tile img { display: block; width: 100%; height: 100%; object-fit: cover; opacity: 0; transition: opacity .6s ease; }
+.wall .tile img.is-loaded, .no-js .wall img { opacity: 1; }
+.wall .tile::after {
   content: ""; position: absolute; inset: 0; pointer-events: none;
   border-radius: inherit; box-shadow: var(--print-edge);
 }
-.row picture { display: block; width: 100%; height: 100%; }
-.row img { width: 100%; height: 100%; object-fit: cover; opacity: 0; transition: opacity .5s ease; }
-.row img.is-loaded, .no-js .row img { opacity: 1; }
-.row a:focus-visible { outline: 2px solid var(--ink); outline-offset: 3px; }
-.row .cap {
-  position: absolute; inset: auto 0 0 0; padding: 1.4rem .7rem .5rem;
-  font-size: .7rem; color: #fff; letter-spacing: .08em;
-  background: linear-gradient(transparent, rgba(0,0,0,.5));
-  opacity: 0; transition: opacity .25s ease;
+@media (max-width: 760px) {
+  .wall .hang { gap: 7px; }
+  .wall .hang.is-indent { padding-left: 0; }
+  .wall .hang.is-right { padding-right: 0; justify-content: flex-start; }
+}
+
 }
 .row a:hover .cap, .row a:focus-visible .cap { opacity: 1; }
 .year-mark {

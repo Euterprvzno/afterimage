@@ -10,6 +10,8 @@ const avifset = (p) => p.variants.map((v) => `${v.avif} ${v.w}w`).join(', ');
 const largest = (p) => p.variants[p.variants.length - 1].src;
 const largestAvif = (p) => p.variants[p.variants.length - 1].avif;
 const mid = (p) => (p.variants.find((v) => v.w >= 1200) || p.variants[p.variants.length - 1]).src;
+// 散墙里每张占的栏宽不定，交给浏览器按视口猜
+const sizeHint = () => '(max-width: 760px) 94vw, (max-width: 1200px) 46vw, 34vw';
 
 const parseHash = () => {
   const raw = (location.hash || '#/').replace(/^#/, '');
@@ -125,40 +127,84 @@ function bindCatView(r) {
   }
 }
 
+// 散墙：每行高度不同、两三张不等；行与行之间左右错开，个别照片上下落差。
+// 同一行等高，所以没有豁口；宽度按内容盒算，缩进从行宽里扣，不会溢出去。
+const hash8 = (s) => {
+  let h = 2166136261;
+  for (const ch of s) { h ^= ch.charCodeAt(0); h = Math.imul(h, 16777619); }
+  return Math.abs(h);
+};
+const HEIGHTS = [420, 240, 360, 200, 300, 260];
+const ALIGN = ['', 'is-indent', '', 'is-right', '', 'is-indent'];
+
 function drawWall(wall, list) {
-  // 墙自己有左右内边距，行宽要按内容盒算，不然整排往右多出一个内边距（会横向溢出）
   const cs = getComputedStyle(wall);
-  const W = wall.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight);
-  const gap = 7;
-  const target = W < 700 ? 190 : W < 1100 ? 250 : 320;
+  const W0 = wall.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight);
+  const gap = innerWidth < 760 ? 7 : 10;
+  const narrow = innerWidth < 760;
   const years = [...new Set(list.map((p) => p.year))];
   let html = '';
+  let n = 0;
 
   for (const y of years) {
     const items = list.filter((p) => p.year === y);
-    html += `<div class="year-mark">${y} · ${items.length}</div>`;
-    let cur = [], sum = 0;
-    const rows = [];
-    for (const p of items) {
-      cur.push(p); sum += p.ar;
-      const h = (W - gap * (cur.length - 1)) / sum;
-      if (h <= target) { rows.push({ items: cur, h }); cur = []; sum = 0; }
-    }
-    if (cur.length) rows.push({ items: cur, h: Math.min(target, (W - gap * (cur.length - 1)) / sum) });
-
-    for (const row of rows) {
-      html += `<div class="row" style="height:${row.h.toFixed(1)}px">`;
-      for (const p of row.items) {
-        const w = p.ar * row.h;
-        html += `<a href="#/p/${p.id}" style="width:${w.toFixed(1)}px;background-image:url('${p.lqip}');background-size:cover;background-position:center" aria-label="${esc(p.alt)}">
-          <picture><source type="image/avif" srcset="${avifset(p)}" sizes="${Math.round(w)}px"><img src="${mid(p)}" srcset="${srcset(p)}" sizes="${Math.round(w)}px" alt="${esc(p.alt)}" loading="lazy" decoding="async"></picture>
-          <span class="cap">${fmtDate(p.date)}${p.title ? ' · ' + esc(p.title) : ''}</span>
+    html += `<div class="year-mark"><span>${y}</span><span>${items.length}</span></div>`;
+    let i = 0;
+    while (i < items.length) {
+      if (narrow) {
+        // 手机上单列，每三张缩一点、错开，别像文件柜
+        const p = items[i];
+        const step = n % 4;
+        const cls = step === 1 ? 'is-indent' : step === 3 ? 'is-right' : '';
+        const pad = cls === 'is-indent' ? 34 : cls === 'is-right' ? 20 : 0;
+        const W = W0 - pad;
+        const h = Math.min(W / p.ar, 520);
+        html += `<div class="hang ${cls}" style="height:${(h + 10).toFixed(1)}px">`;
+        html += `<a class="tile" href="#/p/${p.id}" style="width:${(p.ar * h).toFixed(1)}px;height:${h.toFixed(1)}px" aria-label="${esc(p.alt)}">
+          <span class="tile-fill" style="background-image:url('${p.lqip}')"></span>
+          <picture><source type="image/avif" srcset="${avifset(p)}" sizes="${Math.round(p.ar * h)}px"><img src="${mid(p)}" srcset="${srcset(p)}" sizes="${Math.round(p.ar * h)}px" alt="${esc(p.alt)}" width="${p.w}" height="${p.h}" loading="lazy" decoding="async"></picture>
         </a>`;
+        html += '</div>';
+        i++; n++;
+        continue;
       }
+      const cls = ALIGN[n % ALIGN.length];
+      const pad = cls === 'is-indent' ? Math.min(innerWidth * 0.07, 120) : cls === 'is-right' ? Math.min(innerWidth * 0.03, 48) : 0;
+      const W = W0 - pad;
+      const want = HEIGHTS[n % HEIGHTS.length];
+      let take = 0, sum = 0;
+      while (take < 3 && i + take < items.length) {
+        sum += items[i + take].ar; take++;
+        if (take >= 2 && (W - gap * (take - 1)) / sum <= want) break;
+      }
+      if (take === 1 && i + 1 < items.length) { sum += items[i + 1].ar; take = 2; }
+      const row = items.slice(i, i + take);
+      const h = Math.min(want, (W - gap * (take - 1)) / sum);
+      const filled = (row.reduce((x, p) => x + p.ar * h, 0) + gap * (take - 1)) / W;
+      const finalCls = cls || (filled < 0.82 ? 'is-right' : '');
+      html += `<div class="hang ${finalCls}" style="height:${(h + 26).toFixed(1)}px">`;
+      row.forEach((p, j) => {
+        const w = p.ar * h;
+        const mt = j === 0 ? 0 : Math.round(14 + (hash8(p.id) % 26));
+        html += `<a class="tile" href="#/p/${p.id}" style="width:${w.toFixed(1)}px;height:${h.toFixed(1)}px;margin-top:${mt}px" aria-label="${esc(p.alt)}">
+          <span class="tile-fill" style="background-image:url('${p.lqip}')"></span>
+          <picture><source type="image/avif" srcset="${avifset(p)}" sizes="${Math.round(w)}px"><img src="${mid(p)}" srcset="${srcset(p)}" sizes="${Math.round(w)}px" alt="${esc(p.alt)}" width="${p.w}" height="${p.h}" loading="lazy" decoding="async"></picture>
+        </a>`;
+      });
       html += '</div>';
+      i += take; n++;
     }
   }
   wall.innerHTML = html;
+
+  const io = new IntersectionObserver((entries) => {
+    for (const e of entries) {
+      if (!e.isIntersecting) continue;
+      e.target.classList.add('in');
+      io.unobserve(e.target);
+    }
+  }, { rootMargin: '0px 0px -6% 0px' });
+  wall.querySelectorAll('.tile').forEach((t) => io.observe(t));
   wall.querySelectorAll('img').forEach((img) => {
     if (img.complete) img.classList.add('is-loaded');
     else img.addEventListener('load', () => img.classList.add('is-loaded'), { once: true });
@@ -298,7 +344,7 @@ function aboutView() {
 /* ---------------- 启动 ---------------- */
 // 清单文件名自带版本号（构建时换掉占位符）。GitHub Pages 的 CDN 不看查询串，
 // 只有换路径才真换：所以用 photos-<hash>.json，不用 ?v=
-const res = await fetch('data/photos-ed02a3a9.json', { cache: 'no-cache' });
+const res = await fetch('data/photos-b996a9f0.json', { cache: 'no-cache' });
 state.data = await res.json();
 buildNav();
 addEventListener('hashchange', () => render(true));
