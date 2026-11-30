@@ -12,6 +12,7 @@ cp -R _site/. "$tmp"/
 git -C "$tmp" add -A
 git -C "$tmp" -c user.name="$(git config user.name)" -c user.email="$(git config user.email)" \
   commit -q -m "deploy $(date '+%Y-%m-%d %H:%M')"
-git -C "$tmp" push -q --force "$(git remote get-url origin)" gh-pages
+git -C "$tmp" -c http.version=HTTP/1.1 -c http.postBuffer=524288000 \
+  push --force "$(git remote get-url origin)" gh-pages
 rm -rf "$tmp"
 echo "已发布到 gh-pages"

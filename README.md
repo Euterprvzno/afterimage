@@ -18,10 +18,11 @@
    { "title": "雨里两个人", "caption": "2017 年，下班路上" }
    ```
 
-3. 提交、推送，Actions 两分钟内重建成站：
+3. 提交源码并发布：
 
    ```bash
    git add -A && git commit -m "add: ..." && git push
+   npm run deploy        # 构建 + 把 _site 推到 gh-pages 分支
    ```
 
 ## 本地看
@@ -29,8 +30,7 @@
 ```bash
 npm install
 npm run import   # 首次，或库里有新片
-npm run build
-npx serve _site  # 或 python3 -m http.server -d _site 4173
+npm run dev      # 构建 + 起在 4173
 ```
 
 ## 结构
@@ -39,7 +39,8 @@ npx serve _site  # 或 python3 -m http.server -d _site 4173
 photos/<类>/<年>/      母版，进仓库（2420 长边以内的 JPEG）
 data/categories.json   类名、slug、简介、顺序——改这里就改了站上的文字
 tools/import.mjs       从 iCloud 库导入母版
-tools/build.mjs        出四档 WebP、LQIP、主色、清单、静态页
+tools/build.mjs        出四档 WebP、LQIP、主色、清单、分享图、静态页
+tools/deploy.sh        构建并强推 _site → gh-pages 分支
 src/                   页面壳与样式脚本
 _site/                 构建产物，不进仓库
 ```
@@ -57,3 +58,6 @@ _site/                 构建产物，不进仓库
 - EXIF 默认剥掉，包含 GPS；要用相机参数得另做。
 - 人像为主体的照片不上站。
 - 单文件 GitHub 限 100 MB，母版远低于此；仓库总量建议 1 GB 内。
+- 发布不用 Actions：gh 的 token 缺 `workflow` scope，推不动 `.github/workflows/`。
+  想让 CI 自动构建，先 `gh auth refresh -s workflow`，再把 `deploy/pages.yml`
+  挪回 `.github/workflows/`，并把 Pages 的来源改成 GitHub Actions。
