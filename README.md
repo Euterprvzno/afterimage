@@ -49,6 +49,7 @@ npm install
 npm run dev      # 构建 + 起在 4173
 npm run check    # 只查产物对不对，不发布
 npm run fresh    # 扔掉 _site 和缓存，从头压一遍
+npm run layout   # 开 headless Chrome 量版面（先 npm run serve），抓横向溢出
 ```
 
 ## 发布与回滚
@@ -76,6 +77,7 @@ tools/pipeline.mjs     npm run update 的壳：导入→构建→自检→发布
 tools/import.mjs       从 iCloud 库导入母版，并行、增量，顺手清理 03 里已删的
 tools/build.mjs        四档 WebP、LQIP、主色、清单、分享图、静态页；增量 + 并行
 tools/check.mjs        发布前自检：清单、变体、封面、横卷
+tools/layout-check.mjs 版面体检：几个宽度下量 scrollWidth，抓横向溢出
 tools/integrate.mjs    按 plan.json 把定稿复制进 03 并续号记账
 tools/contact-sheet.mjs 把一批照片拼成联系表，挑片用
 tools/deploy.sh        增量推 _site 到 gh-pages（可 --no-build）

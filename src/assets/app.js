@@ -121,7 +121,9 @@ function bindCatView(r) {
 }
 
 function drawWall(wall, list) {
-  const W = wall.clientWidth;
+  // 墙自己有左右内边距，行宽要按内容盒算，不然整排往右多出一个内边距（会横向溢出）
+  const cs = getComputedStyle(wall);
+  const W = wall.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight);
   const gap = 7;
   const target = W < 700 ? 190 : W < 1100 ? 250 : 320;
   const years = [...new Set(list.map((p) => p.year))];
