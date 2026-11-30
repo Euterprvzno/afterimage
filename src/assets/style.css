@@ -7,9 +7,9 @@
   --line: #d9d3c6;
   --accent: #8a3b2a;
   --gap: 10px;
-  --print-shadow: 0 1px 1px rgba(22,21,19,.06), 0 18px 34px -24px rgba(22,21,19,.55);
+  --print-shadow: 0 1px 1px rgba(22,21,19,.07), 0 22px 40px -26px rgba(22,21,19,.6);
   --print-edge: inset 0 0 0 1px rgba(22,21,19,.09);
-  --radius: 2px;
+  --radius: 3px;
   --serif: "Songti SC", "Noto Serif SC", "Source Han Serif SC", Songti, serif;
   --sans: -apple-system, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
   --max: 1680px;
@@ -19,7 +19,9 @@
 html { -webkit-text-size-adjust: 100%; }
 body {
   margin: 0;
-  background: var(--paper);
+  background:
+    radial-gradient(120% 80% at 50% 0%, #f6f2ea 0%, var(--paper) 45%, #e9e3d8 100%) fixed;
+  background-color: var(--paper);
   color: var(--ink);
   font-family: var(--sans);
   line-height: 1.65;
