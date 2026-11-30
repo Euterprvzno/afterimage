@@ -1,7 +1,8 @@
 #!/usr/bin/env bash
 # 发布：把 _site 同步到 gh-pages 分支（worktree），只推变更
-# 用法：npm run deploy              构建 + 自检 + 发布
+# 用法：npm run deploy              构建 + 自检 + 发布 + 核对线上
 #       npm run deploy -- --no-build  已经构建过/自检过，直接同步发布
+#       npm run deploy -- --no-verify 不发完核对（CDN 慢的时候想先走）
 set -euo pipefail
 cd "$(dirname "$0")/.."
 
@@ -40,3 +41,9 @@ else
 fi
 
 git worktree remove --force "$WT"
+
+NO_VERIFY=0
+for a in "${@:-}"; do [ "$a" = "--no-verify" ] && NO_VERIFY=1; done
+if [ "$NO_VERIFY" = 0 ]; then
+  node tools/verify-live.mjs
+fi

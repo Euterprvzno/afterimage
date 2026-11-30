@@ -18,8 +18,11 @@ npm run update
 | 场景 | 用时 |
 |---|---|
 | 什么都没变，整条跑一遍 | 约 8 秒（大头是 gh-pages 那趟 fetch/push） |
-| 冷启动，77 张全压一遍 | 约 19 秒 |
+| 冷启动，77 张全压一遍（webp + avif 各四档） | 约 32 秒 |
 | 已有产物，只改文案/样式 | 0.1 秒构建 + 推送 |
+
+每档同时出 **webp** 和 **avif**：支持 avif 的浏览器走 avif（同样画质小四成），
+其余退回 webp。`_site` 目前 122 MB（webp 76 + avif 46）。
 
 ## 新片入库（02 → 03 → 站上）
 
@@ -50,13 +53,15 @@ npm run dev      # 构建 + 起在 4173
 npm run check    # 只查产物对不对，不发布
 npm run fresh    # 扔掉 _site 和缓存，从头压一遍
 npm run layout   # 开 headless Chrome 量版面（先 npm run serve），抓横向溢出
+npm run verify   # 发布后核对线上：清单张数、分类计数、指纹资源、抽检大图
 ```
 
 ## 发布与回滚
 
 ```bash
-npm run deploy        # 构建 → 自检 → 增量推 gh-pages
-npm run deploy -- --no-build   # 已经构建过，只同步发布
+npm run deploy        # 构建 → 自检 → 增量推 gh-pages → 核对线上（最多等 3 分钟）
+npm run deploy -- --no-build    # 已经构建过，只同步发布
+npm run deploy -- --no-verify   # 不等 CDN，发完就走
 npm run rollback      # 线上退回上一次发布
 npm run rollback 3    # 退回三次之前
 npm run rollback 1 --dry   # 只看会退到哪一版，不推

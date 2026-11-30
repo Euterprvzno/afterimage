@@ -41,7 +41,11 @@ for (const p of photos) {
   if (!p.variants?.length) problems.push(`${p.id} 一个尺寸都没生成`);
   for (const v of p.variants || []) {
     if (!(await exists(v.src))) problems.push(`缺文件：${v.src}`);
+    if (!v.avif) problems.push(`${p.id} 的 ${v.w}w 没配 avif`);
+    else if (!(await exists(v.avif))) problems.push(`缺文件：${v.avif}`);
   }
+  if (p.title != null && String(p.title).length > 40) problems.push(`${p.id} 的标题太长（${String(p.title).length} 字）`);
+  if (p.note != null && String(p.note).length > 140) problems.push(`${p.id} 的说明太长（${String(p.note).length} 字）`);
   const ar = p.w / p.h;
   if (Math.abs(ar - p.ar) > 0.01) problems.push(`${p.id} 的宽高比对不上（${p.ar} vs ${ar.toFixed(4)}）`);
 }
@@ -84,4 +88,5 @@ if (problems.length) {
 }
 
 const variants = photos.reduce((n, p) => n + p.variants.length, 0);
-console.log(`自检通过：${photos.length} 张、${categories.length} 类、${variants} 个变体、横卷 ${hero.length} 张跨 ${heroYears.size} 年。`);
+const withNote = photos.filter((p) => p.note).length;
+console.log(`自检通过：${photos.length} 张、${categories.length} 类、${variants} 个变体、${variants * 2} 个文件、配文 ${withNote} 张、横卷 ${hero.length} 张跨 ${heroYears.size} 年。`);

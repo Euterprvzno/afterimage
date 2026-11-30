@@ -81,6 +81,18 @@ for (const cat of CATS) {
   }
 }
 
+// 配文：母版旁边同名 .json（{ "title": "...", "note": "..." }）一起搬进 photos/
+const sidecars = [];
+for (const t of tasks) {
+  const json = t.dest.replace(/\.jpe?g$|\.png$/i, '.json');
+  const srcJson = t.file.replace(/\.jpe?g$|\.png$/i, '.json');
+  if (await fs.stat(srcJson).catch(() => null)) {
+    await fs.mkdir(path.dirname(json), { recursive: true });
+    await fs.copyFile(srcJson, json);
+    sidecars.push(path.relative(ROOT, json));
+  }
+}
+
 // 母版要的长边 2400；相机是 42MP，一次只解几张大图，默认并行 4 刚好
 await pool(tasks, JOBS, async (t) => {
   await fs.mkdir(path.dirname(t.dest), { recursive: true });
@@ -119,6 +131,15 @@ if (prune) {
         console.log('−', path.join(slug, relOut));
       }
     }
+    // 配文跟着母版走：母版没了，同名 .json 也别留在 photos/
+    for await (const file of walk(dir)) {
+      if (!file.endsWith('.json')) continue;
+      const jpg = file.replace(/\.json$/i, '.jpg');
+      if (!(await fs.stat(jpg).catch(() => null))) {
+        await fs.rm(file);
+        console.log('−', path.relative(ROOT, file));
+      }
+    }
     for (const y of await fs.readdir(dir)) {
       const p = path.join(dir, y);
       if ((await fs.readdir(p)).length === 0) await fs.rmdir(p);
@@ -133,4 +154,4 @@ await fs.writeFile(
 );
 const wrote = report.filter((r) => r.action === 'write').length;
 const skipped = report.filter((r) => r.action === 'skip').length;
-console.log(`\n导入完成：写入 ${wrote}，跳过 ${skipped}，清理 ${removed}`);
+console.log(`\n导入完成：写入 ${wrote}，跳过 ${skipped}，清理 ${removed}，配文 ${sidecars.length}`);

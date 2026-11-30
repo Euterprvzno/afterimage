@@ -15,6 +15,7 @@ const SITE = path.join(ROOT, '_site');
 const CACHE_FILE = path.join(ROOT, '.cache/build-cache.json');
 const WIDTHS = [480, 960, 1600, 2400];
 const Q = 82;
+const AVIF_Q = 55;   // 同画质下 avif 比 webp 小三四成，老浏览器退回 webp
 
 const cfg = JSON.parse(await fs.readFile(path.join(ROOT, 'data/categories.json'), 'utf8'));
 
@@ -44,7 +45,7 @@ const photos = [];
 const byCat = new Map(cfg.categories.map((c) => [c.slug, []]));
 const problems = [];   // 命名/目录对不上：攒够了一起报错，别静默跳过
 const seenId = new Set();
-const variantTasks = [];   // 缺的/过期的 webp
+const variantTasks = [];   // 缺的/过期的 webp / avif
 const metaTasks = [];      // 要重算 LQIP + 主色的
 
 // ---- 1. 扫母版、校验、登记什么要重做 ----
@@ -94,18 +95,26 @@ for await (const file of walk(SRC)) {
 
   const srcStat = await fs.stat(file);
   const meta = await sharp(file).metadata();
+  // 配文：同目录同名 .json，{ "title": "...", "note": "..." }
+  let sidecar = {};
+  try {
+    sidecar = JSON.parse(await fs.readFile(path.join(path.dirname(file), `${base}.json`), 'utf8'));
+  } catch {}
   const ar = +(meta.width / meta.height).toFixed(4);
 
-  // 变体：超过母版宽度的跳过，不放大
+  // 变体：超过母版宽度的跳过，不放大。每档同时出 webp 和 avif。
   const variants = [];
   for (const w of WIDTHS) {
     if (w > meta.width) continue;
-    const out = path.join(SITE, 'assets/p', `${id}-${w}.webp`);
-    const outStat = await fs.stat(out).catch(() => null);
-    if (!outStat || outStat.mtimeMs < srcStat.mtimeMs) variantTasks.push({ file, out, w });
-    variants.push({ w, src: `assets/p/${id}-${w}.webp` });
+    variants.push({ w, src: `assets/p/${id}-${w}.webp`, avif: `assets/p/${id}-${w}.avif` });
+    for (const kind of ['webp', 'avif']) {
+      const out = path.join(SITE, 'assets/p', `${id}-${w}.${kind}`);
+      const outStat = await fs.stat(out).catch(() => null);
+      if (!outStat || outStat.mtimeMs < srcStat.mtimeMs) variantTasks.push({ file, out, w, kind });
+    }
   }
 
+  const clean = (v, max) => (typeof v === 'string' ? v.trim().slice(0, max) : '');
   const photo = {
     id,
     cat: cat.slug,
@@ -113,12 +122,13 @@ for await (const file of walk(SRC)) {
     date,
     seq: +seq,
     code,
-    title: '',
+    title: clean(sidecar.title, 40),
     ar,
     w: meta.width,
     h: meta.height,
     lqip: '',
     color: '',
+    note: clean(sidecar.note, 140),
     variants,
     alt: '',
     // 下面这些只在内存里用，写清单前删掉
@@ -153,10 +163,9 @@ if (problems.length) {
 const started = Date.now();
 await fs.mkdir(path.join(SITE, 'assets/p'), { recursive: true });
 await pool(variantTasks, JOBS, async (t) => {
-  await sharp(t.file)
-    .resize({ width: t.w, withoutEnlargement: true })
-    .webp({ quality: Q, effort: 4 })
-    .toFile(t.out);
+  const img = sharp(t.file).resize({ width: t.w, withoutEnlargement: true });
+  if (t.kind === 'avif') await img.avif({ quality: AVIF_Q, effort: 2 }).toFile(t.out);
+  else await img.webp({ quality: Q, effort: 4 }).toFile(t.out);
 });
 
 // ---- 3. LQIP + 主色：母版没变就吃缓存 ----
@@ -186,12 +195,13 @@ await pool(metaTasks, JOBS, async (p) => {
 
 for (const p of photos) {
   freshCache[p.id] = { k: cacheKey(p), lqip: p.lqip, color: p.color };
-  // 文件名尾巴多数是相机/序号垃圾（hashi4_1、DSC00619、Rainwalk-01），
-  // 只留真正像人话的：中文，或两个以上纯字母的词。
-  const raw = p._orig ? p._orig.replace(/[-_]+/g, ' ').trim() : '';
-  const title = !raw ? '' : (/[\u4e00-\u9fa5]/.test(raw) || /^[A-Za-z]+(?: [A-Za-z]+)+$/.test(raw) ? raw : '');
-  p.title = title;
-  p.alt = title ? `${title}，${p._cat.zh}，${p.date}` : `${p._cat.zh}，${p.date}`;
+  // 没有配文时，从文件名尾巴猜个标题（hashi4_1、DSC00619、Rainwalk-01 这种就空着）
+  if (!p.title) {
+    const raw = p._orig ? p._orig.replace(/[-_]+/g, ' ').trim() : '';
+    p.title = !raw ? '' : (/[\u4e00-\u9fa5]/.test(raw) || /^[A-Za-z]+(?: [A-Za-z]+)+$/.test(raw) ? raw : '');
+  }
+  const said = p.title || p.note;
+  p.alt = said ? `${said}，${p._cat.zh}，${p.date}` : `${p._cat.zh}，${p.date}`;
 }
 
 await fs.mkdir(path.dirname(CACHE_FILE), { recursive: true });
@@ -199,7 +209,7 @@ await fs.writeFile(CACHE_FILE, JSON.stringify(freshCache));
 
 // 变体图孤儿：母版删了/改名了，旧 webp 别留着占地方
 {
-  const keep = new Set(photos.flatMap((p) => p.variants.map((v) => path.basename(v.src))));
+  const keep = new Set(photos.flatMap((p) => p.variants.flatMap((v) => [path.basename(v.src), path.basename(v.avif)])));
   let removed = 0;
   for (const f of await fs.readdir(path.join(SITE, 'assets/p')).catch(() => [])) {
     if (!keep.has(f)) {
@@ -248,7 +258,9 @@ const manifest = {
 };
 
 await fs.mkdir(path.join(SITE, 'data'), { recursive: true });
-await fs.writeFile(path.join(SITE, 'data/photos.json'), JSON.stringify(manifest));
+const manifestJSON = JSON.stringify(manifest);
+const manifestV = (await import('node:crypto')).createHash('sha1').update(manifestJSON).digest('hex').slice(0, 8);
+await fs.writeFile(path.join(SITE, 'data/photos.json'), manifestJSON);
 
 // 分享卡：拿首页第一张的最大变体裁成 1200×630
 {
@@ -266,6 +278,10 @@ await fs.cp(path.join(ROOT, 'src/assets'), path.join(SITE, 'assets'), { recursiv
 
 // 给样式/脚本带内容指纹，改了立刻生效（GitHub Pages 的 CDN 会缓存十分钟）
 {
+  // 脚本里清单的版本号也换掉，清单一变 URL 就变，绕开 CDN 的缓存
+  const jsPath = path.join(SITE, 'assets/app.js');
+  await fs.writeFile(jsPath, (await fs.readFile(jsPath, 'utf8')).replaceAll('__MANIFEST_V__', manifestV));
+
   const htmlPath = path.join(SITE, 'index.html');
   let html = await fs.readFile(htmlPath, 'utf8');
   for (const f of ['style.css', 'app.js', 'favicon.svg']) {
@@ -280,4 +296,5 @@ await fs.writeFile(path.join(SITE, '.nojekyll'), '');
 
 const secs = ((Date.now() - started) / 1000).toFixed(1);
 console.log(`\n构建完成：${photos.length} 张，${categories.length} 类，清单 ${(JSON.stringify(manifest).length / 1024).toFixed(0)} KB`);
-console.log(`新压 ${variantTasks.length} 个变体，重算 ${metaTasks.length} 张的 LQIP/主色，用了 ${secs}s`);
+const avifCount = variantTasks.filter((t) => t.kind === 'avif').length;
+console.log(`新压 ${variantTasks.length - avifCount} 个 webp + ${avifCount} 个 avif，重算 ${metaTasks.length} 张的 LQIP/主色，用了 ${secs}s`);
