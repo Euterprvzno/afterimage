@@ -1,10 +1,14 @@
 #!/usr/bin/env bash
-# 发布：构建 _site，同步到 gh-pages 分支（worktree），只推变更
+# 发布：把 _site 同步到 gh-pages 分支（worktree），只推变更
+# 用法：npm run deploy              构建 + 自检 + 发布
+#       npm run deploy -- --no-build  已经构建过/自检过，直接同步发布
 set -euo pipefail
 cd "$(dirname "$0")/.."
 
-npm run build
-node tools/check.mjs
+if [[ "${1:-}" != "--no-build" ]]; then
+  npm run build
+  node tools/check.mjs
+fi
 
 WT=".deploy-gh-pages"
 git config http.version HTTP/1.1

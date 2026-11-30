@@ -4,40 +4,58 @@
 
 线上：<https://euterprvzno.github.io/afterimage/>
 
-## 一张照片怎么上站
+## 一条命令
 
-1. 从 `The photo i took/03 整合后/` 挑定稿，导入母版（长边 2400、剥 EXIF）：
+```bash
+npm run update
+```
 
-   ```bash
-   npm run import
-   ```
+导入新母版 → 构建 → 自检 → 推线上，四步串好；哪步挂了就停在那儿，后面不跑。
 
-2. 要配文就写同名 `.json`（可选）：
+只做增量：母版没变的照片不重压，LQIP/主色走缓存（`.cache/build-cache.json`），
+`_site` 里的旧变体按需清。加一张新片的实际耗时基本就是"导入一张 + 压四个尺寸 + 推送"。
 
-   ```json
-   { "title": "雨里两个人", "caption": "2017 年，下班路上" }
-   ```
+| 场景 | 用时 |
+|---|---|
+| 什么都没变，整条跑一遍 | 约 8 秒（大头是 gh-pages 那趟 fetch/push） |
+| 冷启动，77 张全压一遍 | 约 19 秒 |
+| 已有产物，只改文案/样式 | 0.1 秒构建 + 推送 |
 
-3. 提交源码并发布：
+## 新片入库（02 → 03 → 站上）
 
-   ```bash
-   git add -A && git commit -m "add: ..." && git push
-   npm run deploy        # 构建 + 把 _site 推到 gh-pages 分支
-   ```
+```bash
+# 1. 先看：把一批候选拼成联系表，比一张张点开快得多
+npm run sheet -- "<照片库>/02 已处理-未整合/2026-11-30" /tmp/sheets/batch --cols 4 --per 12
+
+# 2. 定：挑中的写成 plan.json（src 是 02 里的文件名，cat 用 slug，subject 是原名那段）
+#    [ { "src": "FIX_04_DSC00625.jpg", "cat": "nature", "subject": "DSC00625" } ]
+
+# 3. 归档：复制进 03（续号、记账），02 里的过程稿不动
+node tools/integrate.mjs plan.json          # 预演，只打印
+node tools/integrate.mjs plan.json --run    # 真复制，记进 _整理索引/moves-YYYYMMDD.csv
+
+# 4. 上站
+npm run update
+```
+
+一批几十张的时候，"定"这一步最费时间，可以拆开并行：把联系表按页分给几个
+subagent，各自只回 JSON（`{src, cat, subject}`），合并成 plan.json 再归档。
+判据写在提示里：人像为主体不上站、同构图只留一张、两版修图挑白场干净的那版。
 
 ## 本地看
 
 ```bash
 npm install
-npm run import   # 首次，或库里有新片
 npm run dev      # 构建 + 起在 4173
 npm run check    # 只查产物对不对，不发布
+npm run fresh    # 扔掉 _site 和缓存，从头压一遍
 ```
 
 ## 发布与回滚
 
 ```bash
 npm run deploy        # 构建 → 自检 → 增量推 gh-pages
+npm run deploy -- --no-build   # 已经构建过，只同步发布
 npm run rollback      # 线上退回上一次发布
 npm run rollback 3    # 退回三次之前
 npm run rollback 1 --dry   # 只看会退到哪一版，不推
@@ -47,18 +65,24 @@ npm run rollback 1 --dry   # 只看会退到哪一版，不推
 `tools/check.mjs` 管产物（清单条数、变体缺没缺、封面在不在、首页横卷跨没跨年）。
 哪样不对就停下不发。命名确实要硬来，构建时加 `--lenient` 能带着问题出站，但别常干。
 
+并行度都可以调：`npm run update -- --jobs 8`（默认 6，导入大图那步内存吃得凶，别开太大）。
+
 ## 结构
 
 ```
-photos/<类>/<年>/      母版，进仓库（2420 长边以内的 JPEG）
+photos/<类>/<年>/      母版，进仓库（2400 长边以内的 JPEG）
 data/categories.json   类名、slug、简介、顺序——改这里就改了站上的文字
-tools/import.mjs       从 iCloud 库导入母版
-tools/build.mjs        出四档 WebP、LQIP、主色、清单、分享图、静态页
+tools/pipeline.mjs     npm run update 的壳：导入→构建→自检→发布，算各步用时
+tools/import.mjs       从 iCloud 库导入母版，并行、增量，顺手清理 03 里已删的
+tools/build.mjs        四档 WebP、LQIP、主色、清单、分享图、静态页；增量 + 并行
 tools/check.mjs        发布前自检：清单、变体、封面、横卷
-tools/deploy.sh        构建 → 自检 → 增量推 _site 到 gh-pages
+tools/integrate.mjs    按 plan.json 把定稿复制进 03 并续号记账
+tools/contact-sheet.mjs 把一批照片拼成联系表，挑片用
+tools/deploy.sh        增量推 _site 到 gh-pages（可 --no-build）
 tools/rollback.sh      把 gh-pages 退回上几次发布
 src/                   页面壳与样式脚本
 _site/                 构建产物，不进仓库
+.cache/                构建缓存（LQIP/主色），不进仓库
 ```
 
 ## 加一个分类

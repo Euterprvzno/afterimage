@@ -6,11 +6,14 @@
   "scripts": {
     "import": "node tools/import.mjs",
     "build": "node tools/build.mjs",
+    "sheet": "node tools/contact-sheet.mjs",
     "serve": "python3 -m http.server 4173 -d _site",
     "dev": "npm run build && npm run serve",
+    "update": "node tools/pipeline.mjs",
     "deploy": "bash tools/deploy.sh",
     "check": "node tools/check.mjs",
-    "rollback": "bash tools/rollback.sh"
+    "rollback": "bash tools/rollback.sh",
+    "fresh": "rm -rf _site .cache && npm run build"
   },
   "dependencies": {
     "sharp": "^0.35.6"

@@ -72,74 +72,24 @@
     "action": "skip"
   },
   {
-    "rel": "02 桥与水岸/2026/2026-11-29_WATER_07_DSC00648.jpg",
-    "out": "photos/water/2026/2026-11-29_WATER_07_DSC00648.jpg",
-    "w": 7952,
-    "h": 5304,
-    "action": "write"
+    "rel": "02 桥与水岸/2026/2026-11-29_WATER_07_DSC00655.jpg",
+    "action": "skip"
   },
   {
-    "rel": "02 桥与水岸/2026/2026-11-29_WATER_08_DSC00650.jpg",
-    "out": "photos/water/2026/2026-11-29_WATER_08_DSC00650.jpg",
-    "w": 7952,
-    "h": 5304,
-    "action": "write"
+    "rel": "02 桥与水岸/2026/2026-11-29_WATER_08_DSC00658.jpg",
+    "action": "skip"
   },
   {
-    "rel": "02 桥与水岸/2026/2026-11-29_WATER_09_DSC00651.jpg",
-    "out": "photos/water/2026/2026-11-29_WATER_09_DSC00651.jpg",
-    "w": 7952,
-    "h": 5304,
-    "action": "write"
+    "rel": "02 桥与水岸/2026/2026-11-29_WATER_09_DSC00659.jpg",
+    "action": "skip"
   },
   {
-    "rel": "02 桥与水岸/2026/2026-11-29_WATER_10_DSC00654.jpg",
-    "out": "photos/water/2026/2026-11-29_WATER_10_DSC00654.jpg",
-    "w": 7952,
-    "h": 5304,
-    "action": "write"
+    "rel": "02 桥与水岸/2026/2026-11-29_WATER_10_stream-02.jpg",
+    "action": "skip"
   },
   {
-    "rel": "02 桥与水岸/2026/2026-11-29_WATER_11_DSC00655.jpg",
-    "out": "photos/water/2026/2026-11-29_WATER_11_DSC00655.jpg",
-    "w": 7952,
-    "h": 5304,
-    "action": "write"
-  },
-  {
-    "rel": "02 桥与水岸/2026/2026-11-29_WATER_12_DSC00658.jpg",
-    "out": "photos/water/2026/2026-11-29_WATER_12_DSC00658.jpg",
-    "w": 7952,
-    "h": 5304,
-    "action": "write"
-  },
-  {
-    "rel": "02 桥与水岸/2026/2026-11-29_WATER_13_DSC00659.jpg",
-    "out": "photos/water/2026/2026-11-29_WATER_13_DSC00659.jpg",
-    "w": 7952,
-    "h": 5304,
-    "action": "write"
-  },
-  {
-    "rel": "02 桥与水岸/2026/2026-11-29_WATER_14_stream-02.jpg",
-    "out": "photos/water/2026/2026-11-29_WATER_14_stream-02.jpg",
-    "w": 7952,
-    "h": 5304,
-    "action": "write"
-  },
-  {
-    "rel": "02 桥与水岸/2026/2026-11-29_WATER_15_stream-03.jpg",
-    "out": "photos/water/2026/2026-11-29_WATER_15_stream-03.jpg",
-    "w": 7952,
-    "h": 5304,
-    "action": "write"
-  },
-  {
-    "rel": "02 桥与水岸/2026/2026-11-29_WATER_16_stream-04.jpg",
-    "out": "photos/water/2026/2026-11-29_WATER_16_stream-04.jpg",
-    "w": 7952,
-    "h": 5304,
-    "action": "write"
+    "rel": "02 桥与水岸/2026/2026-11-29_WATER_11_stream-03.jpg",
+    "action": "skip"
   },
   {
     "rel": "04 街拍与雨天/2017/2017_STREET_01_Rainwalk-01.jpg",
@@ -155,10 +105,7 @@
   },
   {
     "rel": "04 街拍与雨天/2026/2026-11-29_STREET_02_walk-01.jpg",
-    "out": "photos/street/2026/2026-11-29_STREET_02_walk-01.jpg",
-    "w": 7952,
-    "h": 5304,
-    "action": "write"
+    "action": "skip"
   },
   {
     "rel": "05 自然与天空/2017/2017_NATURE_03_sunset-01.jpg",
@@ -258,122 +205,71 @@
   },
   {
     "rel": "05 自然与天空/2026/2026-11-29_NATURE_12_DSC00625.jpg",
-    "out": "photos/nature/2026/2026-11-29_NATURE_12_DSC00625.jpg",
-    "w": 7952,
-    "h": 5304,
-    "action": "write"
+    "action": "skip"
   },
   {
     "rel": "05 自然与天空/2026/2026-11-29_NATURE_13_DSC00627.jpg",
-    "out": "photos/nature/2026/2026-11-29_NATURE_13_DSC00627.jpg",
-    "w": 7952,
-    "h": 5304,
-    "action": "write"
+    "action": "skip"
   },
   {
     "rel": "05 自然与天空/2026/2026-11-29_NATURE_14_DSC00635.jpg",
-    "out": "photos/nature/2026/2026-11-29_NATURE_14_DSC00635.jpg",
-    "w": 7952,
-    "h": 5304,
-    "action": "write"
+    "action": "skip"
   },
   {
     "rel": "05 自然与天空/2026/2026-11-29_NATURE_15_DSC00637.jpg",
-    "out": "photos/nature/2026/2026-11-29_NATURE_15_DSC00637.jpg",
-    "w": 7952,
-    "h": 5304,
-    "action": "write"
+    "action": "skip"
   },
   {
     "rel": "05 自然与天空/2026/2026-11-29_NATURE_16_DSC00638.jpg",
-    "out": "photos/nature/2026/2026-11-29_NATURE_16_DSC00638.jpg",
-    "w": 7952,
-    "h": 5304,
-    "action": "write"
+    "action": "skip"
   },
   {
     "rel": "05 自然与天空/2026/2026-11-29_NATURE_17_DSC00639.jpg",
-    "out": "photos/nature/2026/2026-11-29_NATURE_17_DSC00639.jpg",
-    "w": 7952,
-    "h": 5304,
-    "action": "write"
+    "action": "skip"
   },
   {
     "rel": "05 自然与天空/2026/2026-11-29_NATURE_18_DSC00644.jpg",
-    "out": "photos/nature/2026/2026-11-29_NATURE_18_DSC00644.jpg",
-    "w": 7952,
-    "h": 5304,
-    "action": "write"
+    "action": "skip"
   },
   {
     "rel": "05 自然与天空/2026/2026-11-29_NATURE_19_DSC00645.jpg",
-    "out": "photos/nature/2026/2026-11-29_NATURE_19_DSC00645.jpg",
-    "w": 7952,
-    "h": 5304,
-    "action": "write"
+    "action": "skip"
   },
   {
     "rel": "05 自然与天空/2026/2026-11-29_NATURE_20_DSC00661.jpg",
-    "out": "photos/nature/2026/2026-11-29_NATURE_20_DSC00661.jpg",
-    "w": 7952,
-    "h": 5304,
-    "action": "write"
+    "action": "skip"
   },
   {
     "rel": "05 自然与天空/2026/2026-11-29_NATURE_21_DSC00666.jpg",
-    "out": "photos/nature/2026/2026-11-29_NATURE_21_DSC00666.jpg",
-    "w": 7952,
-    "h": 5304,
-    "action": "write"
+    "action": "skip"
   },
   {
     "rel": "05 自然与天空/2026/2026-11-29_NATURE_22_DSC00667.jpg",
-    "out": "photos/nature/2026/2026-11-29_NATURE_22_DSC00667.jpg",
-    "w": 7952,
-    "h": 5304,
-    "action": "write"
+    "action": "skip"
   },
   {
     "rel": "05 自然与天空/2026/2026-11-29_NATURE_23_DSC00668.jpg",
-    "out": "photos/nature/2026/2026-11-29_NATURE_23_DSC00668.jpg",
-    "w": 7952,
-    "h": 5304,
-    "action": "write"
+    "action": "skip"
   },
   {
     "rel": "05 自然与天空/2026/2026-11-29_NATURE_24_DSC00675.jpg",
-    "out": "photos/nature/2026/2026-11-29_NATURE_24_DSC00675.jpg",
-    "w": 7952,
-    "h": 5304,
-    "action": "write"
+    "action": "skip"
   },
   {
     "rel": "05 自然与天空/2026/2026-11-29_NATURE_25_DSC00678.jpg",
-    "out": "photos/nature/2026/2026-11-29_NATURE_25_DSC00678.jpg",
-    "w": 7952,
-    "h": 5304,
-    "action": "write"
+    "action": "skip"
   },
   {
     "rel": "05 自然与天空/2026/2026-11-29_NATURE_26_flower-01.jpg",
-    "out": "photos/nature/2026/2026-11-29_NATURE_26_flower-01.jpg",
-    "w": 7952,
-    "h": 5304,
-    "action": "write"
+    "action": "skip"
   },
   {
     "rel": "05 自然与天空/2026/2026-11-29_NATURE_27_tree-01.jpg",
-    "out": "photos/nature/2026/2026-11-29_NATURE_27_tree-01.jpg",
-    "w": 7952,
-    "h": 5304,
-    "action": "write"
+    "action": "skip"
   },
   {
     "rel": "05 自然与天空/2026/2026-11-29_NATURE_28_tree-05.jpg",
-    "out": "photos/nature/2026/2026-11-29_NATURE_28_tree-05.jpg",
-    "w": 7952,
-    "h": 5304,
-    "action": "write"
+    "action": "skip"
   },
   {
     "rel": "06 建筑与城市几何/2026/2026-11-29_ARCH_01_DSC00619.jpg",
@@ -393,10 +289,7 @@
   },
   {
     "rel": "06 建筑与城市几何/2026/2026-11-29_ARCH_05_DSC00642.jpg",
-    "out": "photos/arch/2026/2026-11-29_ARCH_05_DSC00642.jpg",
-    "w": 7952,
-    "h": 5304,
-    "action": "write"
+    "action": "skip"
   },
   {
     "rel": "07 静物与细节/2026/2026-11-29_STILL_01_DSC00633.jpg",
@@ -408,16 +301,10 @@
   },
   {
     "rel": "07 静物与细节/2026/2026-11-29_STILL_03_kuri-01.jpg",
-    "out": "photos/still/2026/2026-11-29_STILL_03_kuri-01.jpg",
-    "w": 7952,
-    "h": 5304,
-    "action": "write"
+    "action": "skip"
   },
   {
     "rel": "07 静物与细节/2026/2026-11-29_STILL_04_tree-02.jpg",
-    "out": "photos/still/2026/2026-11-29_STILL_04_tree-02.jpg",
-    "w": 7952,
-    "h": 5304,
-    "action": "write"
+    "action": "skip"
   }
 ]

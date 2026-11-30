@@ -1,6 +1,8 @@
 // 从 iCloud 的「03 整合后」导入母版：长边 2400、剥 EXIF、做成 photos/ 里的结构
-// 用法：npm run import             （默认读 iCloud 库）
-//       npm run import -- --force  （重做已有文件）
+// 用法：npm run import                 只处理新的/改过的，顺手清掉 03 里已经删掉的母版
+//       npm run import -- --force      全部重做
+//       npm run import -- --jobs 8     并行数（默认 4）
+//       npm run import -- --no-prune   只进不出，不删母版
 //       npm run import -- --from "/path/to/03 整合后"
 import fs from 'node:fs/promises';
 import path from 'node:path';
@@ -14,9 +16,14 @@ const DEFAULT_SRC = path.join(
 );
 
 const args = process.argv.slice(2);
+const argOf = (name, fallback) => {
+  const i = args.indexOf(name);
+  return i >= 0 && args[i + 1] ? args[i + 1] : fallback;
+};
 const force = args.includes('--force');
-const srcArg = args.indexOf('--from');
-const SRC = srcArg >= 0 ? args[srcArg + 1] : DEFAULT_SRC;
+const prune = !args.includes('--no-prune');
+const JOBS = Math.max(1, parseInt(argOf('--jobs', '4'), 10) || 4);
+const SRC = argOf('--from', DEFAULT_SRC);
 
 // 目录编号 → slug。03 人像与生活整类不上站（人像为主体），08 视频这版先不进。
 const CATS = [
@@ -30,6 +37,7 @@ const CATS = [
 
 const LONG_EDGE = 2400;
 const report = [];
+const expected = new Map(); // slug → Set(<年>/<文件名>)
 
 async function* walk(dir) {
   for (const e of await fs.readdir(dir, { withFileTypes: true })) {
@@ -39,38 +47,82 @@ async function* walk(dir) {
   }
 }
 
+async function pool(items, n, fn) {
+  let i = 0;
+  const workers = Array.from({ length: Math.min(n, items.length) }, async () => {
+    while (i < items.length) await fn(items[i++]);
+  });
+  await Promise.all(workers);
+}
+
+const tasks = [];
 for (const cat of CATS) {
   const catDir = path.join(SRC, cat.dir);
   if (!(await fs.stat(catDir).catch(() => null))) {
     console.warn('跳过（不存在）:', cat.dir);
     continue;
   }
+  const set = new Set();
+  expected.set(cat.slug, set);
   for await (const file of walk(catDir)) {
     if (!/\.(jpe?g|png)$/i.test(file)) continue;
-    const rel = path.relative(SRC, file); // 01 城市…/2025/xxx.jpg
     const year = path.basename(path.dirname(file));
     if (!/^\d{4}$/.test(year)) continue;
-    const destDir = path.join(OUT, cat.slug, year);
-    const dest = path.join(destDir, path.basename(file));
+    const relOut = path.join(year, path.basename(file));
+    set.add(relOut);
+    const dest = path.join(OUT, cat.slug, relOut);
     const srcStat = await fs.stat(file);
     const destStat = await fs.stat(dest).catch(() => null);
     if (destStat && !force && destStat.mtimeMs >= srcStat.mtimeMs) {
-      report.push({ rel, action: 'skip' });
+      report.push({ rel: path.relative(SRC, file), action: 'skip' });
       continue;
     }
-    await fs.mkdir(destDir, { recursive: true });
-    const img = sharp(file, { failOn: 'none' }).rotate();
-    const meta = await img.metadata();
-    const long = Math.max(meta.width, meta.height);
-    if (long > LONG_EDGE) {
-      img.resize({ width: meta.width >= meta.height ? LONG_EDGE : undefined, height: meta.height > meta.width ? LONG_EDGE : undefined, fit: 'inside', withoutEnlargement: true });
+    tasks.push({ file, dest, rel: path.relative(SRC, file) });
+  }
+}
+
+// 母版要的长边 2400；相机是 42MP，一次只解几张大图，默认并行 4 刚好
+await pool(tasks, JOBS, async (t) => {
+  await fs.mkdir(path.dirname(t.dest), { recursive: true });
+  const img = sharp(t.file, { failOn: 'none' }).rotate();
+  const meta = await img.metadata();
+  const long = Math.max(meta.width, meta.height);
+  if (long > LONG_EDGE) {
+    img.resize({
+      width: meta.width >= meta.height ? LONG_EDGE : undefined,
+      height: meta.height > meta.width ? LONG_EDGE : undefined,
+      fit: 'inside',
+      withoutEnlargement: true,
+    });
+  }
+  await img
+    .toColourspace('srgb')
+    .jpeg({ quality: 90, mozjpeg: true, chromaSubsampling: '4:2:0' })
+    .toFile(t.dest);
+  report.push({ rel: t.rel, out: path.relative(ROOT, t.dest), w: meta.width, h: meta.height, action: 'write' });
+  console.log('✓', t.rel);
+});
+
+// 03 里删掉的、或改过名的，母版跟着清掉（不然站上会多出已经不存在的照片）
+let removed = 0;
+if (prune) {
+  for (const [slug, set] of expected) {
+    const dir = path.join(OUT, slug);
+    if (!(await fs.stat(dir).catch(() => null))) continue;
+    for await (const file of walk(dir)) {
+      if (!/\.(jpe?g|png)$/i.test(file)) continue;
+      const relOut = path.relative(dir, file);
+      if (!set.has(relOut)) {
+        await fs.rm(file);
+        report.push({ rel: path.relative(ROOT, file), action: 'remove' });
+        removed++;
+        console.log('−', path.join(slug, relOut));
+      }
     }
-    await img
-      .toColourspace('srgb')
-      .jpeg({ quality: 90, mozjpeg: true, chromaSubsampling: '4:2:0' })
-      .toFile(dest);
-    report.push({ rel, out: path.relative(ROOT, dest), w: meta.width, h: meta.height, action: 'write' });
-    console.log('✓', path.relative(SRC, file));
+    for (const y of await fs.readdir(dir)) {
+      const p = path.join(dir, y);
+      if ((await fs.readdir(p)).length === 0) await fs.rmdir(p);
+    }
   }
 }
 
@@ -80,4 +132,5 @@ await fs.writeFile(
   JSON.stringify(report, null, 2) + '\n',
 );
 const wrote = report.filter((r) => r.action === 'write').length;
-console.log(`\n导入完成：写入 ${wrote}，跳过 ${report.length - wrote}`);
+const skipped = report.filter((r) => r.action === 'skip').length;
+console.log(`\n导入完成：写入 ${wrote}，跳过 ${skipped}，清理 ${removed}`);
