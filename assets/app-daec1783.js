@@ -93,7 +93,7 @@ function catView(r) {
   const year = r.year && years.includes(r.year) ? r.year : null;
   state.list = year ? all.filter((p) => p.year === year) : all;
   const key = `${cat.slug}/${year || ''}`;
-  if (state.albumKey !== key) { state.page = 0; state.albumKey = key; }
+  if (state.albumKey !== key) { state.pageIdx = 0; state.albumKey = key; }
   state.filterYear = year;
 
   const chip = (y) => `<a href="#/c/${cat.slug}${y ? '?y=' + y : ''}" ${year === y ? 'aria-current="true"' : ''}>${y ? y + ' 年' : '全部'} <span class="n">${y ? all.filter((p) => p.year === y).length : all.length}</span></a>`;
@@ -109,8 +109,7 @@ function catView(r) {
     <div class="album" id="album"></div>`;
 }
 
-// 相册：桌面一页对开两张，手机一页一张；照片当画心放在纸上，不裁切。
-// 翻页靠按钮、← →、左右滑动。
+// 相册：第一页是目次，后面一页两张（手机一张）。照片铺在纸上不裁切，翻页有按钮/方向键/滑动。
 const perPage = () => (innerWidth < 900 ? 1 : 2);
 
 function pageHTML(p, side) {
@@ -124,29 +123,67 @@ function pageHTML(p, side) {
   </div>`;
 }
 
-function albumHTML(list, idx) {
+function indexSpread(list, cat, pages, n) {
+  const years = [...new Set(list.map((p) => p.year))];
+  const rows = years.map((y) => {
+    const items = list.filter((p) => p.year === y);
+    const first = list.indexOf(items[0]);
+    const page = Math.floor(first / n) + 1;
+    return `<button type="button" class="idx-row" data-page="${page}">
+      <span class="idx-y">${y}</span>
+      <span class="idx-dots" aria-hidden="true"></span>
+      <span class="idx-n">${items.length} 张</span>
+      <span class="idx-p">${page}</span>
+    </button>`;
+  }).join('');
+
+  const note = n > 1
+    ? `<div class="leaf idx-note">
+        <div class="idx">
+          <div class="idx-kicker">${esc(cat.zh)}</div>
+          <p class="idx-say">${esc(cat.blurb)}</p>
+          <p class="idx-hint">按年份排。点一行，翻到那年的第一页。</p>
+          <p class="idx-hint dim">← → 翻页 · 点照片看大图</p>
+        </div>
+      </div>`
+    : '';
+
+  return `<div class="leaf idx-leaf">
+    <div class="idx">
+      <div class="idx-kicker">${esc(cat.en)}</div>
+      <h2>目次</h2>
+      <div class="idx-rows">${rows}</div>
+      <div class="idx-foot">${list.length} 张 · ${pages} 页</div>
+    </div>
+  </div>${note}`;
+}
+
+function albumHTML(list, cat, pageIdx) {
   const n = perPage();
   const pages = Math.max(1, Math.ceil(list.length / n));
-  const page = Math.min(Math.floor(idx / n), pages - 1);
-  const cur = list.slice(page * n, page * n + n);
-  const pct = pages <= 1 ? 1 : page / (pages - 1);
+  const page = Math.min(pageIdx, pages);
+  const shown = Math.max(1, pages);
+  const atIndex = page === 0;
+  const first = (page - 1) * n;
+  const cur = atIndex ? [] : list.slice(first, first + n);
+  const label = atIndex ? '目次' : `第 <b>${page}</b> / ${pages} 页`;
+
   return `
     <div class="album-bar">
       <span>${list.length} 张</span>
-      <span class="album-progress" aria-hidden="true"><i style="transform:scaleX(${pct.toFixed(3)})"></i></span>
+      <span class="album-progress" aria-hidden="true"><i style="transform:scaleX(${atIndex ? 0 : (pages <= 1 ? 1 : (page - 1) / (pages - 1)).toFixed(3)})"></i></span>
       <span>${pages} 页</span>
     </div>
-    <div class="book" id="book" tabindex="0" aria-roledescription="相册" aria-label="第 ${page + 1} 页，共 ${pages} 页">
-      <div class="spread${cur.length === 1 ? ' is-single' : ''}" id="spread">
-        ${pageHTML(cur[0], 'left')}
-        ${cur.length > 1 ? pageHTML(cur[1], 'right') : ''}
+    <div class="book" id="book" tabindex="0" aria-roledescription="相册" aria-label="${atIndex ? '目次' : `第 ${page} 页，共 ${pages} 页`}">
+      <div class="spread${(atIndex ? (n > 1 ? 2 : 1) : cur.length) === 1 ? ' is-single' : ''}" id="spread">
+        ${atIndex ? indexSpread(list, cat, pages, n) : pageHTML(cur[0], 'left') + (cur.length > 1 ? pageHTML(cur[1], 'right') : '')}
       </div>
-      ${cur.length > 1 ? '<div class="book-gutter" aria-hidden="true"></div>' : ''}
+      ${(atIndex ? (n > 1 ? 2 : 1) : cur.length) > 1 ? '<div class="book-gutter" aria-hidden="true"></div>' : ''}
     </div>
     <div class="album-nav">
       <button type="button" class="pg" data-dir="-1" ${page === 0 ? 'disabled' : ''} aria-label="上一页">‹</button>
-      <span class="pg-count">第 <b>${page + 1}</b> / ${pages} 页</span>
-      <button type="button" class="pg" data-dir="1" ${page === pages - 1 ? 'disabled' : ''} aria-label="下一页">›</button>
+      <span class="pg-count">${label}</span>
+      <button type="button" class="pg" data-dir="1" ${page === pages ? 'disabled' : ''} aria-label="下一页">›</button>
     </div>`;
 }
 
@@ -155,14 +192,15 @@ function bindCatView(r) {
   const album = document.getElementById('album');
   if (!album) return;
   const list = state.list;
+  const cat = catOf(r.slug || photoById(r.id)?.cat) || state.data.categories[0];
   if (!list.length) { album.innerHTML = '<p class="empty">这一格还空着。</p>'; return; }
 
   const pageCount = () => Math.max(1, Math.ceil(list.length / perPage()));
-  state.idx = Math.min(state.idx || 0, list.length - 1);
+  state.pageIdx = Math.min(state.pageIdx || 0, pageCount());
 
-  const paint = () => {
-    album.innerHTML = albumHTML(list, state.idx);
+  const bind = () => {
     album.querySelectorAll('.pg').forEach((b) => b.addEventListener('click', () => go(Number(b.dataset.dir))));
+    album.querySelectorAll('.idx-row').forEach((b) => b.addEventListener('click', () => jump(Number(b.dataset.page))));
     album.querySelectorAll('img').forEach((img) => {
       if (img.complete) img.classList.add('is-loaded');
       else img.addEventListener('load', () => img.classList.add('is-loaded'), { once: true });
@@ -184,32 +222,33 @@ function bindCatView(r) {
     }
   };
 
-  const go = (dir) => {
-    const n = perPage();
-    const page = Math.floor(state.idx / n) + dir;
-    if (page < 0 || page >= pageCount()) return;
-    state.idx = page * n;
+  const paint = () => {
+    album.innerHTML = albumHTML(list, cat, state.pageIdx);
+    bind();
+  };
+
+  const turn = (dir, to) => {
     const book = document.getElementById('book');
     if (book && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
       book.classList.add(dir > 0 ? 'turn-next' : 'turn-prev');
-      setTimeout(swap, 180);
-    } else swap();
+      setTimeout(() => { if (to !== undefined) state.pageIdx = to; paint(); }, 180);
+    } else {
+      if (to !== undefined) state.pageIdx = to;
+      paint();
+    }
   };
 
-  const swap = () => {
-    const old = document.getElementById('spread');
-    if (old) old.style.opacity = '0';
-    setTimeout(() => {
-      paint();
-      const sp = document.getElementById('spread');
-      if (sp) sp.classList.add('is-in');
-    }, 130);
+  const jump = (page) => turn(1, page);
+
+  const go = (dir) => {
+    const next = state.pageIdx + dir;
+    if (next < 0 || next > pageCount()) return;
+    turn(dir, next);
   };
 
   state.go = go;
   paint();
 
-  // 换屏宽时按新的每页张数把页码对齐
   if (state.resizeHandler) removeEventListener('resize', state.resizeHandler);
   let lastN = perPage(), rt;
   state.resizeHandler = () => {
@@ -217,7 +256,8 @@ function bindCatView(r) {
     rt = setTimeout(() => {
       const n = perPage();
       if (n === lastN) return;
-      state.idx = Math.floor(state.idx / lastN) * n;
+      const first = Math.max(0, (state.pageIdx - 1) * lastN);
+      state.pageIdx = state.pageIdx === 0 ? 0 : Math.floor(first / n) + 1;
       lastN = n;
       paint();
     }, 160);

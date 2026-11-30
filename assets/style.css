@@ -197,6 +197,54 @@ a { color: inherit; text-decoration: none; }
   margin-top: 1rem; font-size: .7rem; letter-spacing: .14em; color: var(--muted);
   font-variant-numeric: tabular-nums; min-height: 1em;
 }
+/* ---------- 目次（书的索引页） ---------- */
+.idx-leaf { display: flex; align-items: center; justify-content: center; }
+.idx {
+  width: min(100%, 420px); padding: clamp(1rem, 2vw, 2rem) .4rem;
+  font-variant-numeric: tabular-nums;
+}
+.idx-kicker {
+  font-size: .62rem; letter-spacing: .34em; text-transform: uppercase; color: var(--muted);
+}
+.idx h2 {
+  font-family: var(--serif); font-weight: 400; font-size: clamp(1.5rem, 2.4vw, 2rem);
+  letter-spacing: .16em; margin: .5rem 0 1.4rem; padding-bottom: 1rem;
+  border-bottom: 1px solid var(--rule);
+}
+.idx-rows { display: flex; flex-direction: column; }
+.idx-row {
+  display: grid; grid-template-columns: auto 1fr auto auto; align-items: baseline;
+  gap: .7rem; width: 100%; padding: .62rem .2rem; margin: 0;
+  background: none; border: 0; border-bottom: 1px dotted var(--rule);
+  font: inherit; color: var(--ink); text-align: left; cursor: pointer;
+  transition: color .2s ease, padding-left .2s ease;
+}
+.idx-row:hover { color: var(--ink); padding-left: .5rem; }
+.idx-row:focus-visible { outline: 2px solid var(--ink); outline-offset: 3px; }
+.idx-row:last-child { border-bottom: 0; }
+.idx-y { font-family: var(--serif); font-size: 1.15rem; letter-spacing: .06em; }
+.idx-dots { border-bottom: 1px dotted var(--line); transform: translateY(-3px); }
+.idx-n { font-size: .76rem; color: var(--muted); letter-spacing: .06em; }
+.idx-p { min-width: 2.2em; text-align: right; font-size: .82rem; color: var(--ink-3); }
+.idx-p::before { content: "p."; margin-right: .1em; font-size: .72em; letter-spacing: .04em; }
+.idx-foot {
+  margin-top: 1.6rem; padding-top: .9rem; border-top: 1px solid var(--rule);
+  font-size: .72rem; letter-spacing: .18em; color: var(--muted);
+}
+/* 目次右页：一句简介 + 翻页提示，留很多白 */
+.idx-note .idx { width: min(100%, 340px); }
+.idx-say {
+  font-family: var(--serif); font-size: clamp(1.1rem, 1.8vw, 1.4rem); line-height: 1.9;
+  letter-spacing: .06em; margin: 0 0 2rem; color: var(--ink);
+}
+.idx-hint { font-size: .8rem; line-height: 1.9; color: var(--muted); letter-spacing: .04em; margin: 0 0 .4rem; }
+.idx-hint.dim { color: var(--ink-3); }
+@media (max-width: 900px) {
+  .idx-note { display: none; }
+  .idx { padding: .6rem .2rem; }
+  .idx h2 { margin: .3rem 0 1rem; padding-bottom: .8rem; }
+  .idx-row { padding: .55rem .2rem; }
+}
 .album-nav {
   display: flex; align-items: center; justify-content: space-between;
   margin-top: 1.1rem; color: var(--ink-3);
@@ -222,7 +270,55 @@ a { color: inherit; text-decoration: none; }
   .book-gutter { display: none; }
   .album { padding-left: 12px; padding-right: 12px; }
   .album-bar { margin-top: 1.1rem; }
-  .album-nav { margin-top: .9rem; }
+  /* ---------- 目次（书的索引页） ---------- */
+.idx-leaf { display: flex; align-items: center; justify-content: center; }
+.idx {
+  width: min(100%, 420px); padding: clamp(1rem, 2vw, 2rem) .4rem;
+  font-variant-numeric: tabular-nums;
+}
+.idx-kicker {
+  font-size: .62rem; letter-spacing: .34em; text-transform: uppercase; color: var(--muted);
+}
+.idx h2 {
+  font-family: var(--serif); font-weight: 400; font-size: clamp(1.5rem, 2.4vw, 2rem);
+  letter-spacing: .16em; margin: .5rem 0 1.4rem; padding-bottom: 1rem;
+  border-bottom: 1px solid var(--rule);
+}
+.idx-rows { display: flex; flex-direction: column; }
+.idx-row {
+  display: grid; grid-template-columns: auto 1fr auto auto; align-items: baseline;
+  gap: .7rem; width: 100%; padding: .62rem .2rem; margin: 0;
+  background: none; border: 0; border-bottom: 1px dotted var(--rule);
+  font: inherit; color: var(--ink); text-align: left; cursor: pointer;
+  transition: color .2s ease, padding-left .2s ease;
+}
+.idx-row:hover { color: var(--ink); padding-left: .5rem; }
+.idx-row:focus-visible { outline: 2px solid var(--ink); outline-offset: 3px; }
+.idx-row:last-child { border-bottom: 0; }
+.idx-y { font-family: var(--serif); font-size: 1.15rem; letter-spacing: .06em; }
+.idx-dots { border-bottom: 1px dotted var(--line); transform: translateY(-3px); }
+.idx-n { font-size: .76rem; color: var(--muted); letter-spacing: .06em; }
+.idx-p { min-width: 2.2em; text-align: right; font-size: .82rem; color: var(--ink-3); }
+.idx-p::before { content: "p."; margin-right: .1em; font-size: .72em; letter-spacing: .04em; }
+.idx-foot {
+  margin-top: 1.6rem; padding-top: .9rem; border-top: 1px solid var(--rule);
+  font-size: .72rem; letter-spacing: .18em; color: var(--muted);
+}
+/* 目次右页：一句简介 + 翻页提示，留很多白 */
+.idx-note .idx { width: min(100%, 340px); }
+.idx-say {
+  font-family: var(--serif); font-size: clamp(1.1rem, 1.8vw, 1.4rem); line-height: 1.9;
+  letter-spacing: .06em; margin: 0 0 2rem; color: var(--ink);
+}
+.idx-hint { font-size: .8rem; line-height: 1.9; color: var(--muted); letter-spacing: .04em; margin: 0 0 .4rem; }
+.idx-hint.dim { color: var(--ink-3); }
+@media (max-width: 900px) {
+  .idx-note { display: none; }
+  .idx { padding: .6rem .2rem; }
+  .idx h2 { margin: .3rem 0 1rem; padding-bottom: .8rem; }
+  .idx-row { padding: .55rem .2rem; }
+}
+.album-nav { margin-top: .9rem; }
 }
 
 @media (prefers-reduced-motion: reduce) {
