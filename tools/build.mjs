@@ -302,10 +302,17 @@ await fs.cp(path.join(ROOT, 'src/assets'), path.join(SITE, 'assets'), { recursiv
   }
   await fs.writeFile(htmlPath, html);
 
-  // 只留这一版的指纹文件，旧的清掉（plain 的两份留着兜底）
-  for (const f of await fs.readdir(path.join(SITE, 'assets'))) {
-    if (/^[\w-]+-[0-9a-f]{8}\.(css|js|svg)$/.test(f) && !html.includes(f)) {
-      await fs.rm(path.join(SITE, 'assets', f), { force: true });
+  // 指纹文件留最近几版：万一有人还拿着缓存的 HTML，也不至于 404 白屏。
+  {
+    const groups = {};
+    for (const f of await fs.readdir(path.join(SITE, 'assets'))) {
+      const m = /^([\w-]+)-([0-9a-f]{8})\.(css|js|svg)$/.exec(f);
+      if (!m) continue;
+      (groups[`${m[1]}.${m[3]}`] ||= []).push(f);
+    }
+    for (const list of Object.values(groups)) {
+      const extra = list.filter((f) => !html.includes(f)).sort().reverse();
+      for (const f of extra.slice(4)) await fs.rm(path.join(SITE, 'assets', f), { force: true });
     }
   }
 }
