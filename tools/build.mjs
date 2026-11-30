@@ -160,6 +160,18 @@ await fs.writeFile(path.join(SITE, 'data/photos.json'), JSON.stringify(manifest)
 // 静态壳
 await fs.cp(path.join(ROOT, 'src/index.html'), path.join(SITE, 'index.html'));
 await fs.cp(path.join(ROOT, 'src/assets'), path.join(SITE, 'assets'), { recursive: true });
+
+// 给样式/脚本带内容指纹，改了立刻生效（GitHub Pages 的 CDN 会缓存十分钟）
+{
+  const htmlPath = path.join(SITE, 'index.html');
+  let html = await fs.readFile(htmlPath, 'utf8');
+  for (const f of ['style.css', 'app.js', 'favicon.svg']) {
+    const buf = await fs.readFile(path.join(SITE, 'assets', f));
+    const v = (await import('node:crypto')).createHash('sha1').update(buf).digest('hex').slice(0, 8);
+    html = html.split(`assets/${f}`).join(`assets/${f}?v=${v}`);
+  }
+  await fs.writeFile(htmlPath, html);
+}
 await fs.cp(path.join(SITE, 'index.html'), path.join(SITE, '404.html'));
 await fs.writeFile(path.join(SITE, '.nojekyll'), '');
 
