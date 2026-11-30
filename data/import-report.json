@@ -292,19 +292,33 @@
     "action": "skip"
   },
   {
-    "rel": "07 静物与细节/2026/2026-11-29_STILL_01_DSC00633.jpg",
-    "action": "skip"
+    "rel": "07 静物与细节/2026/2026-11-29_STILL_02_tree-02.jpg",
+    "out": "photos/still/2026/2026-11-29_STILL_02_tree-02.jpg",
+    "w": 7952,
+    "h": 5304,
+    "action": "write"
   },
   {
-    "rel": "07 静物与细节/2026/2026-11-29_STILL_02_DSC00634.jpg",
-    "action": "skip"
+    "rel": "07 静物与细节/2026/2026-11-29_STILL_01_kuri-01.jpg",
+    "out": "photos/still/2026/2026-11-29_STILL_01_kuri-01.jpg",
+    "w": 7952,
+    "h": 5304,
+    "action": "write"
   },
   {
-    "rel": "07 静物与细节/2026/2026-11-29_STILL_03_kuri-01.jpg",
-    "action": "skip"
+    "rel": "photos/still/2026/2026-11-29_STILL_01_DSC00633.jpg",
+    "action": "remove"
   },
   {
-    "rel": "07 静物与细节/2026/2026-11-29_STILL_04_tree-02.jpg",
-    "action": "skip"
+    "rel": "photos/still/2026/2026-11-29_STILL_02_DSC00634.jpg",
+    "action": "remove"
+  },
+  {
+    "rel": "photos/still/2026/2026-11-29_STILL_03_kuri-01.jpg",
+    "action": "remove"
+  },
+  {
+    "rel": "photos/still/2026/2026-11-29_STILL_04_tree-02.jpg",
+    "action": "remove"
   }
 ]
