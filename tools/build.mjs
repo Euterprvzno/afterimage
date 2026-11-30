@@ -289,14 +289,25 @@ await fs.cp(path.join(ROOT, 'src/assets'), path.join(SITE, 'assets'), { recursiv
   const jsPath = path.join(SITE, 'assets/app.js');
   await fs.writeFile(jsPath, (await fs.readFile(jsPath, 'utf8')).replaceAll('__MANIFEST_V__', manifestV));
 
+  // GitHub Pages 的 CDN 不看 ?v=，只认路径：所以指纹进文件名，改一次就换一条新地址。
+  // 旧的 app.js / style.css 原样留着，万一还有人拿着缓存的 HTML，也不会 404。
   const htmlPath = path.join(SITE, 'index.html');
   let html = await fs.readFile(htmlPath, 'utf8');
-  for (const f of ['style.css', 'app.js', 'favicon.svg']) {
+  const crypto = await import('node:crypto');
+  for (const [f, ext] of [['style.css', 'css'], ['app.js', 'js'], ['favicon.svg', 'svg']]) {
     const buf = await fs.readFile(path.join(SITE, 'assets', f));
-    const v = (await import('node:crypto')).createHash('sha1').update(buf).digest('hex').slice(0, 8);
-    html = html.split(`assets/${f}`).join(`assets/${f}?v=${v}`);
+    const v = crypto.createHash('sha1').update(buf).digest('hex').slice(0, 8);
+    await fs.writeFile(path.join(SITE, 'assets', `${f.replace('.', `-${v}.`)}`), buf);
+    html = html.split(`assets/${f}`).join(`assets/${f.replace('.', `-${v}.`)}`);
   }
   await fs.writeFile(htmlPath, html);
+
+  // 只留这一版的指纹文件，旧的清掉（plain 的两份留着兜底）
+  for (const f of await fs.readdir(path.join(SITE, 'assets'))) {
+    if (/^[\w-]+-[0-9a-f]{8}\.(css|js|svg)$/.test(f) && !html.includes(f)) {
+      await fs.rm(path.join(SITE, 'assets', f), { force: true });
+    }
+  }
 }
 await fs.cp(path.join(SITE, 'index.html'), path.join(SITE, '404.html'));
 await fs.writeFile(path.join(SITE, '.nojekyll'), '');

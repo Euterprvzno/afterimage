@@ -49,7 +49,7 @@ async function checkOnce() {
   }
 
   // 清单地址带内容版本号（构建时写进 app.js）；拿不到版本号说明脚本还没跟上
-  const jsRes = await get(BASE + (assets.find((a) => a.includes('app.js')) || 'assets/app.js'));
+  const jsRes = await get(BASE + (assets.find((a) => /app(-[0-9a-f]{8})?\.js/.test(a)) || 'assets/app.js'));
   if (!jsRes.ok) return mismatch(`app.js ${jsRes.status}`);
   const jsText = await jsRes.text();
   const v = /photos-([0-9a-f]{8})\.json/.exec(jsText)?.[1];

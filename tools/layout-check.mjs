@@ -49,7 +49,8 @@ for (const route of routes) {
     await send('Page.navigate', { url: BASE + route });
     await sleep(3500);
     const r = await send('Runtime.evaluate', {
-      expression: `JSON.stringify({sw: document.documentElement.scrollWidth, cw: document.documentElement.clientWidth})`,
+      // 拿布局视口（innerWidth）当尺子：clientWidth 会因为滚动条少几像素，误报
+      expression: `JSON.stringify({sw: document.documentElement.scrollWidth, cw: innerWidth})`,
       returnByValue: true,
     });
     const { sw, cw } = JSON.parse(r.result.result.value);
