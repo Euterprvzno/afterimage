@@ -282,7 +282,7 @@ function aboutView() {
 }
 
 /* ---------------- 启动 ---------------- */
-const res = await fetch('data/photos.json');
+const res = await fetch('data/photos.json', { cache: 'no-cache' });
 state.data = await res.json();
 buildNav();
 addEventListener('hashchange', () => render(true));
