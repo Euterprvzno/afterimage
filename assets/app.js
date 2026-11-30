@@ -6,7 +6,9 @@ const state = { data: null, list: [], filterYear: null, cur: 0 };
 const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const fmtDate = (d) => (d.length === 4 ? `${d} 年` : d.replace(/-/g, '.'));
 const srcset = (p) => p.variants.map((v) => `${v.src} ${v.w}w`).join(', ');
+const avifset = (p) => p.variants.map((v) => `${v.avif} ${v.w}w`).join(', ');
 const largest = (p) => p.variants[p.variants.length - 1].src;
+const largestAvif = (p) => p.variants[p.variants.length - 1].avif;
 const mid = (p) => (p.variants.find((v) => v.w >= 1200) || p.variants[p.variants.length - 1]).src;
 
 const parseHash = () => {
@@ -54,7 +56,10 @@ function homeView() {
   const byId = new Map(photos.map((p) => [p.id, p]));
   const river = hero.map((id) => byId.get(id)).filter(Boolean).map((p, i) => `
     <a href="#/p/${p.id}" aria-label="${esc(p.alt)}" style="aspect-ratio:${p.ar}">
-      <img src="${mid(p)}" srcset="${srcset(p)}" sizes="(max-width: 700px) 78vw, 42vw" alt="${esc(p.alt)}" width="${p.w}" height="${p.h}" loading="${i < 3 ? 'eager' : 'lazy'}" fetchpriority="${i === 0 ? 'high' : 'auto'}" decoding="async">
+      <picture>
+        <source type="image/avif" srcset="${avifset(p)}" sizes="(max-width: 700px) 78vw, 42vw">
+        <img src="${mid(p)}" srcset="${srcset(p)}" sizes="(max-width: 700px) 78vw, 42vw" alt="${esc(p.alt)}" width="${p.w}" height="${p.h}" loading="${i < 3 ? 'eager' : 'lazy'}" fetchpriority="${i === 0 ? 'high' : 'auto'}" decoding="async">
+      </picture>
       <span class="y">${p.year}</span>
     </a>`).join('');
 
@@ -62,7 +67,7 @@ function homeView() {
     const cover = c.cover ? byId.get(c.cover) : null;
     return `
       <a class="card" href="#/c/${c.slug}">
-        <figure>${cover ? `<img src="${mid(cover)}" srcset="${srcset(cover)}" sizes="(max-width: 600px) 92vw, (max-width: 900px) 46vw, 30vw" alt="${esc(cover.alt)}" loading="lazy" decoding="async">` : ''}</figure>
+        <figure>${cover ? `<picture><source type="image/avif" srcset="${avifset(cover)}" sizes="(max-width: 600px) 92vw, (max-width: 900px) 46vw, 30vw"><img src="${mid(cover)}" srcset="${srcset(cover)}" sizes="(max-width: 600px) 92vw, (max-width: 900px) 46vw, 30vw" alt="${esc(cover.alt)}" loading="lazy" decoding="async"></picture>` : ''}</figure>
         <div class="meta"><h2>${esc(c.zh)}</h2><span class="en">${esc(c.en)}</span><span class="count">${c.count} 张</span></div>
         <p>${esc(c.blurb)}</p>
       </a>`;
@@ -146,7 +151,7 @@ function drawWall(wall, list) {
       for (const p of row.items) {
         const w = p.ar * row.h;
         html += `<a href="#/p/${p.id}" style="width:${w.toFixed(1)}px;background-image:url('${p.lqip}');background-size:cover;background-position:center" aria-label="${esc(p.alt)}">
-          <img src="${mid(p)}" srcset="${srcset(p)}" sizes="${Math.round(w)}px" alt="${esc(p.alt)}" loading="lazy" decoding="async">
+          <picture><source type="image/avif" srcset="${avifset(p)}" sizes="${Math.round(w)}px"><img src="${mid(p)}" srcset="${srcset(p)}" sizes="${Math.round(w)}px" alt="${esc(p.alt)}" loading="lazy" decoding="async"></picture>
           <span class="cap">${fmtDate(p.date)}${p.title ? ' · ' + esc(p.title) : ''}</span>
         </a>`;
       }
@@ -171,6 +176,11 @@ function openLightbox(id) {
   state.cur = Math.max(0, list.findIndex((x) => x.id === id));
   state.lbList = list;
 
+  const metaHTML = (x) => {
+    const c = catOf(x.cat)?.zh || '';
+    const line = [fmtDate(x.date), c, x.title].filter(Boolean).join(' · ');
+    return `${line ? `<span class="lb-line">${esc(line)}</span>` : ''}${x.note ? `<p class="lb-note">${esc(x.note)}</p>` : ''}`;
+  };
   const cap = p.title || '';
   const glow = `radial-gradient(1200px 700px at 50% 45%, ${p.color}55, transparent 70%), radial-gradient(900px 600px at 80% 80%, #1d1a17, #0c0b0a 70%)`;
   const strip = list.map((x, i) => `<button type="button" data-i="${i}" ${i === state.cur ? 'aria-current="true"' : ''} aria-label="第 ${i + 1} 张"><img src="${x.variants[0].src}" alt="" loading="lazy"></button>`).join('');
@@ -184,9 +194,11 @@ function openLightbox(id) {
       <div class="lb-stage">
         <button class="lb-close" type="button" aria-label="关闭">×</button>
         <button class="lb-prev" type="button" aria-label="上一张">‹</button>
-        <img src="${largest(p)}" alt="${esc(p.alt)}">
+        <picture><source type="image/avif" srcset="${largestAvif(p)}"><img src="${largest(p)}" alt="${esc(p.alt)}"></picture>
         <button class="lb-next" type="button" aria-label="下一张">›</button>
-        <div class="lb-meta">${fmtDate(p.date)} · ${esc(catOf(p.cat)?.zh || '')}${cap ? ' · ' + esc(cap) : ''}</div>
+      </div>
+      <div class="lb-bar">
+        <div class="lb-meta">${metaHTML(p)}</div>
         <div class="lb-count">${state.cur + 1} / ${list.length}</div>
       </div>
       <div class="lb-strip" aria-label="同类照片">${strip}</div>
@@ -230,7 +242,7 @@ function go(i) {
   next.src = largest(p);
   next.onload = () => { img.src = next.src; img.alt = p.alt; };
   const cat = catOf(p.cat);
-  lb.querySelector('.lb-meta').textContent = `${fmtDate(p.date)} · ${cat?.zh || ''}${p.title ? ' · ' + p.title : ''}`;
+  lb.querySelector('.lb-meta').innerHTML = metaHTML(p);
   lb.querySelector('.lb-count').textContent = `${i + 1} / ${state.lbList.length}`;
   lb.querySelectorAll('.lb-strip button').forEach((b, j) => b.toggleAttribute('aria-current', j === i));
   lb.querySelector('.lb-strip button[aria-current="true"]')?.scrollIntoView({ inline: 'center', block: 'nearest', behavior: 'smooth' });
