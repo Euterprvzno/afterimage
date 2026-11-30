@@ -281,23 +281,24 @@ function aboutView() {
   return `
     <article class="about">
       <h1>关于</h1>
-      <p>这些照片是我自己拍的，按画面最亮最实的那块分：是灯、是水、是街、是树和天、是房子、还是桌角的小东西。人只当配角，不当主体。</p>
-      <h2>为什么不按心情分</h2>
-      <p>心情会变，画面对应的事情不会。按主体分，十年后翻出来还认得。</p>
+      <p>我拍的照片。按画面里最亮最实的那块分：灯、水、街、树与天、房子、桌角。人只当配角。</p>
+      <h2>为什么按主体分</h2>
+      <p>心情会变，东西不变。十年后翻出来，还认得是哪条街。</p>
       <h2>编目</h2>
       <ul>
         <li>文件长成 <code>日期_类别_序号_原名.jpg</code></li>
         <li>三层：原片、修过的过程稿、定稿</li>
         <li>定稿只增不改，要换版本另起一版</li>
       </ul>
-      <p class="muted">这里只放定稿。人像为主体的照片不上站。</p>
-      <p>照片 © Euterprvzno Otus，保留所有权利。站是静态的，没有后台，也不收集任何东西。</p>
+      <p class="muted">只放定稿。人像为主体的照片不上站。</p>
+      <p>照片 © Euterprvzno Otus，保留所有权利。站是静态的，没有后台，也不收集东西。</p>
     </article>`;
 }
 
 /* ---------------- 启动 ---------------- */
-// 清单地址带版本号（构建时按内容换掉占位符），免得 CDN 拿旧的糊弄人
-const res = await fetch('data/photos.json?v=__MANIFEST_V__', { cache: 'no-cache' });
+// 清单文件名自带版本号（构建时换掉占位符）。GitHub Pages 的 CDN 不看查询串，
+// 只有换路径才真换：所以用 photos-<hash>.json，不用 ?v=
+const res = await fetch('data/photos-__MANIFEST_V__.json', { cache: 'no-cache' });
 state.data = await res.json();
 buildNav();
 addEventListener('hashchange', () => render(true));

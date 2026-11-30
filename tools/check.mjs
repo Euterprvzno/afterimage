@@ -80,6 +80,31 @@ if (await exists('index.html')) {
   if (!/property="og:image"/.test(html)) problems.push('index.html 没有 og:image');
 }
 
+// ---- 文案：一句为限、白描、别用套话和行话 ----
+const NO_GO = ['岁月静好', '治愈', '美好', '惊艳', '绝美', '氛围感', '光影', '故事感', '长曝', '大光圈', '滤镜', '镜头语言'];
+const copyProblems = [];
+const checkCopy = (label, text, max) => {
+  if (!text) return;
+  const t = String(text);
+  if ([...t].length > max) copyProblems.push(`${label} ${[...t].length} 字，超过 ${max}（一句为限）`);
+  if (/[！!]/.test(t)) copyProblems.push(`${label} 有感叹号`);
+  for (const w of NO_GO) if (t.includes(w)) copyProblems.push(`${label} 里有"${w}"（套话或行话）`);
+  if ((t.match(/——/g) || []).length > 0) copyProblems.push(`${label} 有破折号`);
+};
+checkCopy('副题', data.site?.sub, 14);
+checkCopy('首页引子', data.site?.intro, 30);
+for (const c of categories) checkCopy(`「${c.zh}」简介`, c.blurb, 26);
+for (const p of photos) {
+  if (p.note) checkCopy(`${p.id} 配文`, p.note, 140);
+}
+
+if (copyProblems.length) {
+  console.error(`\n文案不对，${copyProblems.length} 条：`);
+  for (const c of copyProblems) console.error('  · ' + c);
+  console.error('\n按 README「文案的写法」改，改完再发。');
+  process.exit(1);
+}
+
 if (problems.length) {
   console.error(`\n自检没过，${problems.length} 个问题：`);
   for (const p of problems.slice(0, 40)) console.error('  · ' + p);

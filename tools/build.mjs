@@ -261,6 +261,13 @@ await fs.mkdir(path.join(SITE, 'data'), { recursive: true });
 const manifestJSON = JSON.stringify(manifest);
 const manifestV = (await import('node:crypto')).createHash('sha1').update(manifestJSON).digest('hex').slice(0, 8);
 await fs.writeFile(path.join(SITE, 'data/photos.json'), manifestJSON);
+await fs.writeFile(path.join(SITE, 'data', `photos-${manifestV}.json`), manifestJSON);
+// 旧版本的清单别留着
+for (const f of await fs.readdir(path.join(SITE, 'data'))) {
+  if (/^photos-[0-9a-f]{8}\.json$/.test(f) && f !== `photos-${manifestV}.json`) {
+    await fs.rm(path.join(SITE, 'data', f), { force: true });
+  }
+}
 
 // 分享卡：拿首页第一张的最大变体裁成 1200×630
 {

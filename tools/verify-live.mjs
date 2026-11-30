@@ -52,10 +52,10 @@ async function checkOnce() {
   const jsRes = await get(BASE + (assets.find((a) => a.includes('app.js')) || 'assets/app.js'));
   if (!jsRes.ok) return mismatch(`app.js ${jsRes.status}`);
   const jsText = await jsRes.text();
-  const v = /photos\.json\?v=([0-9a-f]{8})/.exec(jsText)?.[1];
+  const v = /photos-([0-9a-f]{8})\.json/.exec(jsText)?.[1];
   if (!v) return mismatch('app.js 里没有清单版本号（旧脚本？）');
 
-  const mfRes = await get(`${BASE}data/photos.json?v=${v}${bust.replace('?', '&')}`);
+  const mfRes = await get(`${BASE}data/photos-${v}.json${bust}`);
   if (!mfRes.ok) return mismatch(`清单 ${mfRes.status}`);
   const live = await mfRes.json();
   const liveNotes = live.photos.filter((p) => p.note).length;
