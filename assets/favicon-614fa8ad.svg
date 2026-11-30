@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <rect width="64" height="64" fill="#f0ece3"/>
+  <rect x="6" y="6" width="52" height="52" fill="none" stroke="#161513" stroke-width="1.5"/>
+  <text x="32" y="45" text-anchor="middle" font-family="Songti SC, Noto Serif SC, serif" font-size="34" fill="#161513">影</text>
+</svg>
