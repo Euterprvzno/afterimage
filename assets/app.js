@@ -296,7 +296,8 @@ function aboutView() {
 }
 
 /* ---------------- 启动 ---------------- */
-const res = await fetch('data/photos.json', { cache: 'no-cache' });
+// 清单地址带版本号（构建时按内容换掉占位符），免得 CDN 拿旧的糊弄人
+const res = await fetch('data/photos.json?v=243dac4a', { cache: 'no-cache' });
 state.data = await res.json();
 buildNav();
 addEventListener('hashchange', () => render(true));
