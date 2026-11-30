@@ -6,8 +6,9 @@
   "scripts": {
     "import": "node tools/import.mjs",
     "build": "node tools/build.mjs",
-    "dev": "node tools/build.mjs --watch",
-    "serve": "node tools/serve.mjs"
+    "serve": "python3 -m http.server 4173 -d _site",
+    "dev": "npm run build && npm run serve",
+    "deploy": "bash tools/deploy.sh"
   },
   "dependencies": {
     "sharp": "^0.35.6"
