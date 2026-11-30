@@ -8,7 +8,9 @@
     "build": "node tools/build.mjs",
     "serve": "python3 -m http.server 4173 -d _site",
     "dev": "npm run build && npm run serve",
-    "deploy": "bash tools/deploy.sh"
+    "deploy": "bash tools/deploy.sh",
+    "check": "node tools/check.mjs",
+    "rollback": "bash tools/rollback.sh"
   },
   "dependencies": {
     "sharp": "^0.35.6"

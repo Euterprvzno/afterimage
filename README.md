@@ -31,7 +31,21 @@
 npm install
 npm run import   # 首次，或库里有新片
 npm run dev      # 构建 + 起在 4173
+npm run check    # 只查产物对不对，不发布
 ```
+
+## 发布与回滚
+
+```bash
+npm run deploy        # 构建 → 自检 → 增量推 gh-pages
+npm run rollback      # 线上退回上一次发布
+npm run rollback 3    # 退回三次之前
+npm run rollback 1 --dry   # 只看会退到哪一版，不推
+```
+
+发布前会跑两遍检查：`tools/build.mjs` 管照片本身（文件名、年份目录、类别码对不对），
+`tools/check.mjs` 管产物（清单条数、变体缺没缺、封面在不在、首页横卷跨没跨年）。
+哪样不对就停下不发。命名确实要硬来，构建时加 `--lenient` 能带着问题出站，但别常干。
 
 ## 结构
 
@@ -40,7 +54,9 @@ photos/<类>/<年>/      母版，进仓库（2420 长边以内的 JPEG）
 data/categories.json   类名、slug、简介、顺序——改这里就改了站上的文字
 tools/import.mjs       从 iCloud 库导入母版
 tools/build.mjs        出四档 WebP、LQIP、主色、清单、分享图、静态页
-tools/deploy.sh        构建并强推 _site → gh-pages 分支
+tools/check.mjs        发布前自检：清单、变体、封面、横卷
+tools/deploy.sh        构建 → 自检 → 增量推 _site 到 gh-pages
+tools/rollback.sh      把 gh-pages 退回上几次发布
 src/                   页面壳与样式脚本
 _site/                 构建产物，不进仓库
 ```

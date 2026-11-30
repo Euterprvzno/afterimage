@@ -13,6 +13,8 @@ const Q = 82;
 const cfg = JSON.parse(await fs.readFile(path.join(ROOT, 'data/categories.json'), 'utf8'));
 
 const RE = /^(\d{4}(?:-\d{2}-\d{2})?)_([A-Z]+)_(\d+)(?:_(.+))?$/;
+const CODE = { CITY: 'city', WATER: 'water', STREET: 'street', NATURE: 'nature', ARCH: 'arch', STILL: 'still' };
+const LENIENT = process.argv.includes('--lenient');
 
 async function* walk(dir) {
   for (const e of await fs.readdir(dir, { withFileTypes: true })) {
@@ -24,23 +26,25 @@ async function* walk(dir) {
 
 const photos = [];
 const byCat = new Map(cfg.categories.map((c) => [c.slug, []]));
+const problems = [];   // 命名/目录对不上：攒够了一起报错，别静默跳过
+const seenId = new Set();
 
 for await (const file of walk(SRC)) {
   if (!/\.(jpe?g|png)$/i.test(file)) continue;
   const rel = path.relative(SRC, file).split(path.sep);
   if (rel.length !== 3) {
-    console.warn('跳过（层级不对）:', rel.join('/'));
+    problems.push(`层级不对（要 <类>/<年>/<文件>）：${rel.join('/')}`);
     continue;
   }
   const [catSlug, year, name] = rel;
   if (!/^\d{4}$/.test(year)) {
-    console.warn('跳过（年份不对）:', rel.join('/'));
+    problems.push(`年份目录不对：${rel.join('/')}`);
     continue;
   }
   const base = path.basename(name, path.extname(name));
   const m = RE.exec(base);
   if (!m) {
-    console.warn('跳过（命名不合规）:', rel.join('/'));
+    problems.push(`文件名不合规（要 日期_类别_序号_原名.jpg）：${rel.join('/')}`);
     continue;
   }
   const [, date, code, seq, orig] = m;
@@ -48,9 +52,26 @@ for await (const file of walk(SRC)) {
   const id = base.replace(/\s+/g, '-');
   const cat = cfg.categories.find((c) => c.slug === catSlug);
   if (!cat) {
-    console.warn('跳过（未登记的类）:', rel.join('/'));
+    problems.push(`照片放进没登记的类：${rel.join('/')}（先去 data/categories.json 加这个 slug）`);
     continue;
   }
+  if (date.slice(0, 4) !== year) {
+    problems.push(`日期和年份目录对不上（${date} 放在 ${year}/）：${rel.join('/')}`);
+    continue;
+  }
+  if (!CODE[code]) {
+    problems.push(`类别码 ${code} 不认识（CITY/WATER/STREET/NATURE/ARCH/STILL）：${rel.join('/')}`);
+    continue;
+  }
+  if (CODE[code] && CODE[code] !== catSlug) {
+    problems.push(`类别码和目录不一致（${code} 应该在 ${CODE[code]}/）：${rel.join('/')}`);
+    continue;
+  }
+  if (seenId.has(id)) {
+    problems.push(`id 撞车：${id}`);
+    continue;
+  }
+  seenId.add(id);
 
   const img = sharp(file);
   const meta = await img.metadata();
@@ -105,6 +126,23 @@ for await (const file of walk(SRC)) {
   photos.push(photo);
   byCat.get(cat.slug).push(photo);
   console.log('✓', id);
+}
+
+// 目录级校验：photos/ 下不能有没登记的类目录
+for (const e of await fs.readdir(SRC, { withFileTypes: true })) {
+  if (e.isDirectory() && !byCat.has(e.name)) {
+    problems.push(`photos/ 下有没登记的类目录：${e.name}/（去 data/categories.json 加 slug，或把目录挪走）`);
+  }
+}
+
+if (problems.length) {
+  console.error(`\n找到 ${problems.length} 个问题：`);
+  for (const p of problems) console.error('  · ' + p);
+  if (!LENIENT) {
+    console.error('\n先改好再构建（要硬撑着出站可以加 --lenient）。');
+    process.exit(1);
+  }
+  console.error('\n（--lenient：带着问题继续构建）\n');
 }
 
 // 排序：年份新→旧，同年按日期、序号

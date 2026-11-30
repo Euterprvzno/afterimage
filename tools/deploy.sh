@@ -4,6 +4,7 @@ set -euo pipefail
 cd "$(dirname "$0")/.."
 
 npm run build
+node tools/check.mjs
 
 WT=".deploy-gh-pages"
 git config http.version HTTP/1.1
