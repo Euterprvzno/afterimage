@@ -1,0 +1,52 @@
+{
+  "site": {
+    "title": "残影",
+    "en": "Afterimage",
+    "sub": "光走以后留下的形状",
+    "intro": "这里是我拍的照片。按画面主体分，不按心情分。"
+  },
+  "categories": [
+    {
+      "slug": "city",
+      "code": "CITY",
+      "zh": "城市夜景与灯光",
+      "en": "Night & Light",
+      "blurb": "灯亮起来，城市才露出另一副脸。"
+    },
+    {
+      "slug": "water",
+      "code": "WATER",
+      "zh": "桥与水岸",
+      "en": "Water's Edge",
+      "blurb": "水一直在走，桥负责站着。"
+    },
+    {
+      "slug": "street",
+      "code": "STREET",
+      "zh": "街拍与雨天",
+      "en": "Rain & Street",
+      "blurb": "雨把街上的声音都收走了。"
+    },
+    {
+      "slug": "nature",
+      "code": "NATURE",
+      "zh": "自然与天空",
+      "en": "Nature & Sky",
+      "blurb": "树、叶、云，还有抬头那一下。"
+    },
+    {
+      "slug": "arch",
+      "code": "ARCH",
+      "zh": "建筑与城市几何",
+      "en": "Geometry",
+      "blurb": "直线和影子，城市给自己画的骨架。"
+    },
+    {
+      "slug": "still",
+      "code": "STILL",
+      "zh": "静物与细节",
+      "en": "Still Life",
+      "blurb": "松果、落叶、桌角，安静的东西也有话说。"
+    }
+  ]
+}
