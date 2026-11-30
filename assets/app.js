@@ -143,7 +143,7 @@ function indexSpread(list, cat, pages, n) {
           <div class="idx-kicker">${esc(cat.zh)}</div>
           <p class="idx-say">${esc(cat.blurb)}</p>
           <p class="idx-hint">按年份排。点一行，翻到那年的第一页。</p>
-          <p class="idx-hint dim">← → 翻页 · 点照片看大图</p>
+          <p class="idx-hint dim">方向键翻页 · 点照片看大图</p>
         </div>
       </div>`
     : '';
