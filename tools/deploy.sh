@@ -1,18 +1,37 @@
 #!/usr/bin/env bash
-# 发布：构建 _site，再把产物强推到 gh-pages 分支（GitHub Pages 从那里读）
+# 发布：构建 _site，同步到 gh-pages 分支（worktree），只推变更
 set -euo pipefail
 cd "$(dirname "$0")/.."
 
 npm run build
 
-tmp=$(mktemp -d)
-git -C "$tmp" init -q -b gh-pages
-cp -R _site/. "$tmp"/
-: > "$tmp/.nojekyll"
-git -C "$tmp" add -A
-git -C "$tmp" -c user.name="$(git config user.name)" -c user.email="$(git config user.email)" \
-  commit -q -m "deploy $(date '+%Y-%m-%d %H:%M')"
-git -C "$tmp" -c http.version=HTTP/1.1 -c http.postBuffer=524288000 \
-  push --force "$(git remote get-url origin)" gh-pages
-rm -rf "$tmp"
-echo "已发布到 gh-pages"
+WT=".deploy-gh-pages"
+git config http.version HTTP/1.1
+git config http.postBuffer 524288000
+
+git fetch -q origin gh-pages
+git worktree remove --force "$WT" 2>/dev/null || true
+rm -rf "$WT"
+git worktree add -q -f -B gh-pages "$WT" origin/gh-pages
+
+rsync -a --delete --exclude=.git "$PWD/_site/" "$WT/"
+: > "$WT/.nojekyll"
+
+if git -C "$WT" diff --cached --quiet && git -C "$WT" diff --quiet; then
+  echo "没有变化，不用发"
+else
+  git -C "$WT" add -A
+  git -C "$WT" -c user.name="$(git config user.name)" -c user.email="$(git config user.email)" \
+    commit -q -m "deploy $(date '+%Y-%m-%d %H:%M')"
+  # 网络偶尔抽风（HTTP2 framing / connection reset），重试几次
+  for i in 1 2 3 4 5; do
+    if git -C "$WT" push -q origin gh-pages; then
+      echo "已发布到 gh-pages"
+      break
+    fi
+    echo "推送失败，第 $i 次，等 5 秒重试…"
+    sleep 5
+  done
+fi
+
+git worktree remove --force "$WT"
