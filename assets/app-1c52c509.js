@@ -15,7 +15,9 @@ const small = (p) => p.variants[0].src;
 const pick = (p, w) => (p.variants.find((v) => v.w >= w) || p.variants[p.variants.length - 1]).src;
 const pickAvif = (p, w) => (p.variants.find((v) => v.w >= w) || p.variants[p.variants.length - 1]).avif;
 // 回退链：大图拿不到就退一档，再退一档
-const fbChain = (p) => [480, 240].map((w) => pick(p, w)).join(' ');
+// GitHub Pages 偶尔会挂住不返回：同样的图再走一遍 jsDelivr（内容同一份），再不行才退小档
+const JSD = 'https://cdn.jsdelivr.net/gh/Euterprvzno/afterimage@gh-pages/';
+const fbChain = (p) => [pick(p, 760), JSD + pick(p, 760), pick(p, 480), JSD + pick(p, 480), pick(p, 240)].join(' ');
 // 散墙里每张占的栏宽不定，交给浏览器按视口猜
 const sizeHint = () => '(max-width: 760px) 94vw, (max-width: 1200px) 46vw, 34vw';
 
@@ -216,20 +218,29 @@ function bindCatView(r) {
     album.querySelectorAll('.spread .leaf img').forEach((img) => {
       if (img.complete && img.naturalWidth) img.classList.add('is-loaded');
       else img.addEventListener('load', () => img.classList.add('is-loaded'), { once: true });
-      // 网差的时候大图可能一直不来：给一次退档重试的机会
+      // 网差的时候图可能一直不来：先换 CDN 再退小档，总能出一张
       const chain = (img.dataset.fb || '').split(' ').filter(Boolean);
       let step = 0;
-      const retry = () => {
+      let timer = null;
+      const armTimer = () => {
+        clearTimeout(timer);
         if (!chain[step]) return;
-        const pic = img.closest('picture');
-        if (pic) pic.querySelectorAll('source').forEach((s) => s.remove());
-        img.removeAttribute('srcset');
-        img.src = chain[step++];
-        img.dataset.retried = '1';
+        timer = setTimeout(attempt, step === 0 ? 6000 : 9000);
       };
-      const timer = setTimeout(() => { if (!img.complete || !img.naturalWidth) retry(); }, 7000);
-      img.addEventListener('error', () => { clearTimeout(timer); retry(); }, { once: false });
-      img.addEventListener('load', () => clearTimeout(timer), { once: true });
+      const attempt = () => {
+        const next = chain[step];
+        if (!next) return;
+        const pic = img.closest('picture');
+        if (pic) pic.querySelectorAll('source').forEach((x) => x.remove());
+        img.removeAttribute('srcset');
+        img.src = next;
+        img.dataset.try = String(step);
+        step++;
+        armTimer();
+      };
+      img.addEventListener('load', () => { clearTimeout(timer); img.classList.add('is-loaded'); }, { once: false });
+      img.addEventListener('error', () => { clearTimeout(timer); attempt(); }, { once: false });
+      if (!(img.complete && img.naturalWidth)) armTimer();
     });
     requestAnimationFrame(() => {
       const sp = document.getElementById('spread');
