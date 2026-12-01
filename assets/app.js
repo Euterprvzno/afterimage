@@ -131,7 +131,7 @@ function pageHTML(p, side) {
   </div>`;
 }
 
-function indexSpread(list, cat, pages, n) {
+function indexSpread(list, cat, pages, n, cover) {
   const years = [...new Set(list.map((p) => p.year))];
   const rows = years.map((y) => {
     const items = list.filter((p) => p.year === y);
@@ -151,11 +151,18 @@ function indexSpread(list, cat, pages, n) {
     </button>`;
   }).join('');
 
+  const cov = cover ? `
+    <figure class="cov">
+      <picture><source type="image/avif" srcset="${avifset(cover)}" sizes="(max-width: 900px) 92vw, 42vw"><img src="${pick(cover, 760)}" srcset="${srcset(cover)}" sizes="(max-width: 900px) 92vw, 42vw" alt="${esc(cover.alt)}" width="${cover.w}" height="${cover.h}" loading="eager" fetchpriority="high" decoding="async" data-fb="${fbChain(cover)}"></picture>
+      <figcaption>
+        <span class="idx-kicker">${esc(cat.zh)}</span>
+        <span class="cov-say">${esc(cat.blurb)}</span>
+      </figcaption>
+    </figure>` : '';
+
   const note = n > 1
-    ? `<div class="leaf idx-note">
+    ? `<div class="leaf idx-cover">${cov}
         <div class="idx">
-          <div class="idx-kicker">${esc(cat.zh)}</div>
-          <p class="idx-say">${esc(cat.blurb)}</p>
           <p class="idx-hint">按年份排。点一行，翻到那年的第一页。</p>
           <p class="idx-hint dim">方向键翻页 · 点照片看大图</p>
         </div>
@@ -164,6 +171,7 @@ function indexSpread(list, cat, pages, n) {
 
   return `<div class="leaf idx-leaf">
     <div class="idx">
+      ${n === 1 && cov ? `<div class="idx-cov">${cov}</div>` : ''}
       <div class="idx-kicker">${esc(cat.en)}</div>
       <h2>目次</h2>
       <div class="idx-rows">${rows}</div>
@@ -190,7 +198,7 @@ function albumHTML(list, cat, pageIdx) {
     </div>
     <div class="book" id="book" tabindex="0" aria-roledescription="相册" aria-label="${atIndex ? '目次' : `第 ${page} 页，共 ${pages} 页`}">
       <div class="spread${(atIndex ? (n > 1 ? 2 : 1) : cur.length) === 1 ? ' is-single' : ''}" id="spread">
-        ${atIndex ? indexSpread(list, cat, pages, n) : pageHTML(cur[0], 'left') + (cur.length > 1 ? pageHTML(cur[1], 'right') : '')}
+        ${atIndex ? indexSpread(list, cat, pages, n, list.find((p) => p.id === cat.cover)) : pageHTML(cur[0], 'left') + (cur.length > 1 ? pageHTML(cur[1], 'right') : '')}
       </div>
       ${(atIndex ? (n > 1 ? 2 : 1) : cur.length) > 1 ? '<div class="book-gutter" aria-hidden="true"></div>' : ''}
     </div>
@@ -461,7 +469,7 @@ function aboutView() {
 /* ---------------- 启动 ---------------- */
 // 清单文件名自带版本号（构建时换掉占位符）。GitHub Pages 的 CDN 不看查询串，
 // 只有换路径才真换：所以用 photos-<hash>.json，不用 ?v=
-const res = await fetch('data/photos-661761dc.json', { cache: 'no-cache' });
+const res = await fetch('data/photos-aceeb6b6.json', { cache: 'no-cache' });
 state.data = await res.json();
 buildNav();
 addEventListener('hashchange', () => render(true));
