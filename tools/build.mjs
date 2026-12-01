@@ -13,7 +13,7 @@ const ROOT = path.resolve(import.meta.dirname, '..');
 const SRC = path.join(ROOT, 'photos');
 const SITE = path.join(ROOT, '_site');
 const CACHE_FILE = path.join(ROOT, '.cache/build-cache.json');
-const WIDTHS = [240, 480, 960, 1600, 2400];
+const WIDTHS = [240, 480, 760, 960, 1600, 2400];
 const Q = 82;
 const AVIF_Q = 55;   // 同画质下 avif 比 webp 小三四成，老浏览器退回 webp
 
@@ -293,6 +293,8 @@ await fs.cp(path.join(ROOT, 'src/assets'), path.join(SITE, 'assets'), { recursiv
   // 旧的 app.js / style.css 原样留着，万一还有人拿着缓存的 HTML，也不会 404。
   const htmlPath = path.join(SITE, 'index.html');
   let html = await fs.readFile(htmlPath, 'utf8');
+  // 清单预载也指向带指纹的那份，别预载一份用不上的
+  html = html.replaceAll('data/photos.json', `data/photos-${manifestV}.json`);
   const crypto = await import('node:crypto');
   for (const [f, ext] of [['style.css', 'css'], ['app.js', 'js'], ['favicon.svg', 'svg']]) {
     const buf = await fs.readFile(path.join(SITE, 'assets', f));
