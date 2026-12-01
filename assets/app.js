@@ -10,6 +10,7 @@ const avifset = (p) => p.variants.map((v) => `${v.avif} ${v.w}w`).join(', ');
 const largest = (p) => p.variants[p.variants.length - 1].src;
 const largestAvif = (p) => p.variants[p.variants.length - 1].avif;
 const mid = (p) => (p.variants.find((v) => v.w >= 1200) || p.variants[p.variants.length - 1]).src;
+const small = (p) => p.variants[0].src;
 // 散墙里每张占的栏宽不定，交给浏览器按视口猜
 const sizeHint = () => '(max-width: 760px) 94vw, (max-width: 1200px) 46vw, 34vw';
 
@@ -129,8 +130,14 @@ function indexSpread(list, cat, pages, n) {
     const items = list.filter((p) => p.year === y);
     const first = list.indexOf(items[0]);
     const page = Math.floor(first / n) + 1;
+    // 一年挑三张做小样，摆在年份旁边，比纯字更像相册
+    const picks = [items[0], items[Math.floor(items.length / 2)], items[items.length - 1]]
+      .filter((p, i, arr) => p && arr.indexOf(p) === i)
+      .slice(0, 3);
+    const thumbs = picks.map((p) => `<img src="${small(p)}" alt="" loading="lazy" decoding="async" width="44" height="30">`).join('');
     return `<button type="button" class="idx-row" data-page="${page}">
       <span class="idx-y">${y}</span>
+      <span class="idx-thumbs" aria-hidden="true">${thumbs}</span>
       <span class="idx-dots" aria-hidden="true"></span>
       <span class="idx-n">${items.length} 张</span>
       <span class="idx-p">${page}</span>
@@ -314,7 +321,9 @@ function openLightbox(id) {
 
   document.body.insertAdjacentHTML('beforeend', html);
   document.body.style.overflow = 'hidden';
+  document.body.classList.add('lb-open');
   const lb = document.querySelector('.lb');
+  requestAnimationFrame(() => lb.classList.add('is-open'));
   lb.querySelector('.lb-close').onclick = () => { location.hash = state.backHash; };
   lb.querySelector('.lb-prev').onclick = () => step(-1);
   lb.querySelector('.lb-next').onclick = () => step(1);
@@ -336,6 +345,7 @@ function closeLightbox() {
   const lb = document.querySelector('.lb');
   if (lb) lb.remove();
   document.body.style.overflow = '';
+  document.body.classList.remove('lb-open');
 }
 
 function step(d) { go((state.cur + d + state.lbList.length) % state.lbList.length); }
@@ -398,15 +408,14 @@ function aboutView() {
         <li>三层：原片、修过的过程稿、定稿</li>
         <li>定稿只增不改，要换版本另起一版</li>
       </ul>
-      <p class="muted">只放定稿。人像为主体的照片不上站。</p>
-      <p>照片 © Euterprvzno Otus，保留所有权利。站是静态的，没有后台，也不收集东西。</p>
+      <p class="muted">只放定稿。人像为主体的照片不上站。站是静态的，没有后台，也不收集东西。</p>
     </article>`;
 }
 
 /* ---------------- 启动 ---------------- */
 // 清单文件名自带版本号（构建时换掉占位符）。GitHub Pages 的 CDN 不看查询串，
 // 只有换路径才真换：所以用 photos-<hash>.json，不用 ?v=
-const res = await fetch('data/photos-b996a9f0.json', { cache: 'no-cache' });
+const res = await fetch('data/photos-4abce748.json', { cache: 'no-cache' });
 state.data = await res.json();
 buildNav();
 addEventListener('hashchange', () => render(true));
