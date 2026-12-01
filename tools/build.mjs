@@ -13,7 +13,7 @@ const ROOT = path.resolve(import.meta.dirname, '..');
 const SRC = path.join(ROOT, 'photos');
 const SITE = path.join(ROOT, '_site');
 const CACHE_FILE = path.join(ROOT, '.cache/build-cache.json');
-const WIDTHS = [480, 960, 1600, 2400];
+const WIDTHS = [240, 480, 960, 1600, 2400];
 const Q = 82;
 const AVIF_Q = 55;   // 同画质下 avif 比 webp 小三四成，老浏览器退回 webp
 
