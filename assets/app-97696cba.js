@@ -10,6 +10,10 @@ const avifset = (p) => p.variants.map((v) => `${v.avif} ${v.w}w`).join(', ');
 const largest = (p) => p.variants[p.variants.length - 1].src;
 const largestAvif = (p) => p.variants[p.variants.length - 1].avif;
 const mid = (p) => (p.variants.find((v) => v.w >= 1200) || p.variants[p.variants.length - 1]).src;
+const small = (p) => p.variants[0].src;
+// 按需要的最小档取图：列表用中间档，别一上来就拉 2400
+const pick = (p, w) => (p.variants.find((v) => v.w >= w) || p.variants[p.variants.length - 1]).src;
+const pickAvif = (p, w) => (p.variants.find((v) => v.w >= w) || p.variants[p.variants.length - 1]).avif;
 // 散墙里每张占的栏宽不定，交给浏览器按视口猜
 const sizeHint = () => '(max-width: 760px) 94vw, (max-width: 1200px) 46vw, 34vw';
 
@@ -60,7 +64,7 @@ function homeView() {
     <a href="#/p/${p.id}" aria-label="${esc(p.alt)}" style="aspect-ratio:${p.ar}">
       <picture>
         <source type="image/avif" srcset="${avifset(p)}" sizes="(max-width: 700px) 78vw, 42vw">
-        <img src="${mid(p)}" srcset="${srcset(p)}" sizes="(max-width: 700px) 78vw, 42vw" alt="${esc(p.alt)}" width="${p.w}" height="${p.h}" loading="${i < 3 ? 'eager' : 'lazy'}" fetchpriority="${i === 0 ? 'high' : 'auto'}" decoding="async">
+        <img src="${pick(p, 960)}" srcset="${srcset(p)}" sizes="(max-width: 700px) 78vw, 42vw" alt="${esc(p.alt)}" width="${p.w}" height="${p.h}" loading="${i < 3 ? 'eager' : 'lazy'}" fetchpriority="${i === 0 ? 'high' : 'auto'}" decoding="async">
       </picture>
       <span class="y">${p.year}</span>
     </a>`).join('');
@@ -69,7 +73,7 @@ function homeView() {
     const cover = c.cover ? byId.get(c.cover) : null;
     return `
       <a class="card" href="#/c/${c.slug}">
-        <figure>${cover ? `<picture><source type="image/avif" srcset="${avifset(cover)}" sizes="(max-width: 600px) 92vw, (max-width: 900px) 46vw, 30vw"><img src="${mid(cover)}" srcset="${srcset(cover)}" sizes="(max-width: 600px) 92vw, (max-width: 900px) 46vw, 30vw" alt="${esc(cover.alt)}" loading="lazy" decoding="async"></picture>` : ''}</figure>
+        <figure>${cover ? `<picture><source type="image/avif" srcset="${avifset(cover)}" sizes="(max-width: 600px) 92vw, (max-width: 900px) 46vw, 30vw"><img src="${pick(cover, 960)}" srcset="${srcset(cover)}" sizes="(max-width: 600px) 92vw, (max-width: 900px) 46vw, 30vw" alt="${esc(cover.alt)}" loading="lazy" decoding="async"></picture>` : ''}</figure>
         <div class="meta"><h2>${esc(c.zh)}</h2><span class="en">${esc(c.en)}</span><span class="count">${c.count} 张</span></div>
         <p>${esc(c.blurb)}</p>
       </a>`;
@@ -117,7 +121,7 @@ function pageHTML(p, side) {
   return `<div class="leaf ${side}">
     <a href="#/p/${p.id}" aria-label="${esc(p.alt)}">
       <span class="leaf-fill" style="background-image:url('${p.lqip}')"></span>
-      <picture><source type="image/avif" srcset="${avifset(p)}" sizes="(max-width: 900px) 96vw, 44vw"><img src="${mid(p)}" srcset="${srcset(p)}" sizes="(max-width: 900px) 96vw, 44vw" alt="${esc(p.alt)}" width="${p.w}" height="${p.h}" loading="eager" decoding="async"></picture>
+      <picture><source type="image/avif" srcset="${avifset(p)}" sizes="(max-width: 900px) 96vw, 44vw"><img src="${pick(p, 960)}" srcset="${srcset(p)}" sizes="(max-width: 900px) 96vw, 44vw" alt="${esc(p.alt)}" width="${p.w}" height="${p.h}" loading="eager" fetchpriority="high" decoding="async"></picture>
     </a>
     ${p.title ? `<div class="cap">${esc(p.title)}</div>` : ''}
   </div>`;
@@ -129,8 +133,14 @@ function indexSpread(list, cat, pages, n) {
     const items = list.filter((p) => p.year === y);
     const first = list.indexOf(items[0]);
     const page = Math.floor(first / n) + 1;
+    // 一年挑三张做小样，摆在年份旁边，比纯字更像相册
+    const picks = [items[0], items[Math.floor(items.length / 2)], items[items.length - 1]]
+      .filter((p, i, arr) => p && arr.indexOf(p) === i)
+      .slice(0, 3);
+    const thumbs = picks.map((p) => `<img src="${small(p)}" alt="" loading="lazy" decoding="async" width="56" height="38">`).join('');
     return `<button type="button" class="idx-row" data-page="${page}">
       <span class="idx-y">${y}</span>
+      <span class="idx-thumbs" aria-hidden="true">${thumbs}</span>
       <span class="idx-dots" aria-hidden="true"></span>
       <span class="idx-n">${items.length} 张</span>
       <span class="idx-p">${page}</span>
@@ -209,6 +219,17 @@ function bindCatView(r) {
       const sp = document.getElementById('spread');
       if (sp) sp.classList.add('is-in');
     });
+    // 先把下一跨页的图悄悄拉下来，翻页时不至于干等
+    if ('requestIdleCallback' in window && !navigator.connection?.saveData) {
+      requestIdleCallback(() => {
+        const n = perPage();
+        for (const p of list.slice(state.pageIdx * n, state.pageIdx * n + n)) {
+          const im = new Image();
+          im.src = pick(p, innerWidth < 900 ? 480 : 960);
+        }
+      }, { timeout: 2500 });
+    }
+
     const book = document.getElementById('book');
     if (book && !book.dataset.bound) {
       book.dataset.bound = '1';
@@ -302,7 +323,7 @@ function openLightbox(id) {
       <div class="lb-stage">
         <button class="lb-close" type="button" aria-label="关闭">×</button>
         <button class="lb-prev" type="button" aria-label="上一张">‹</button>
-        <picture><source type="image/avif" srcset="${largestAvif(p)}"><img src="${largest(p)}" alt="${esc(p.alt)}"></picture>
+        <picture><source type="image/avif" srcset="${innerWidth < 900 ? pickAvif(p, 1600) : largestAvif(p)}"><img src="${innerWidth < 900 ? pick(p, 1600) : largest(p)}" alt="${esc(p.alt)}"></picture>
         <button class="lb-next" type="button" aria-label="下一张">›</button>
       </div>
       <div class="lb-bar">
@@ -314,7 +335,9 @@ function openLightbox(id) {
 
   document.body.insertAdjacentHTML('beforeend', html);
   document.body.style.overflow = 'hidden';
+  document.body.classList.add('lb-open');
   const lb = document.querySelector('.lb');
+  requestAnimationFrame(() => lb.classList.add('is-open'));
   lb.querySelector('.lb-close').onclick = () => { location.hash = state.backHash; };
   lb.querySelector('.lb-prev').onclick = () => step(-1);
   lb.querySelector('.lb-next').onclick = () => step(1);
@@ -336,6 +359,7 @@ function closeLightbox() {
   const lb = document.querySelector('.lb');
   if (lb) lb.remove();
   document.body.style.overflow = '';
+  document.body.classList.remove('lb-open');
 }
 
 function step(d) { go((state.cur + d + state.lbList.length) % state.lbList.length); }
@@ -398,15 +422,14 @@ function aboutView() {
         <li>三层：原片、修过的过程稿、定稿</li>
         <li>定稿只增不改，要换版本另起一版</li>
       </ul>
-      <p class="muted">只放定稿。人像为主体的照片不上站。</p>
-      <p>照片 © Euterprvzno Otus，保留所有权利。站是静态的，没有后台，也不收集东西。</p>
+      <p class="muted">只放定稿。人像为主体的照片不上站。站是静态的，没有后台，也不收集东西。</p>
     </article>`;
 }
 
 /* ---------------- 启动 ---------------- */
 // 清单文件名自带版本号（构建时换掉占位符）。GitHub Pages 的 CDN 不看查询串，
 // 只有换路径才真换：所以用 photos-<hash>.json，不用 ?v=
-const res = await fetch('data/photos-4abce748.json', { cache: 'no-cache' });
+const res = await fetch('data/photos-5628fa1c.json', { cache: 'no-cache' });
 state.data = await res.json();
 buildNav();
 addEventListener('hashchange', () => render(true));
