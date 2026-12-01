@@ -261,6 +261,7 @@ a { color: inherit; text-decoration: none; }
 }
 .footer p { margin: 0; }
 
+}
 /* ---------- 翻页 ---------- */
 .album-nav {
   display: flex; align-items: center; justify-content: space-between;
@@ -350,7 +351,6 @@ body.lb-open { overflow: hidden; }
   .idx h2 { margin: .3rem 0 1rem; padding-bottom: .8rem; }
   .idx-row { padding: .75rem .2rem; grid-template-columns: auto auto 1fr auto; gap: .6rem; }
   .idx-dots { display: none; }
-  .idx-thumbs img { width: 40px; height: 27px; }
   .idx-thumbs { gap: 2px; }
 }
 
@@ -405,3 +405,17 @@ body.lb-open { overflow: hidden; }
 }
 
 ::view-transition-old(root), ::view-transition-new(root) { animation-duration: .28s; }
+
+/* 目次小样：手机上铺成一条，别缩成邮票 */
+@media (max-width: 900px) {
+  .idx { width: 100%; }
+  .idx-row {
+    grid-template-columns: auto auto;
+    grid-template-areas: "y p" "th th";
+    row-gap: .55rem; padding: .75rem .1rem;
+  }
+  .idx-y { grid-area: y; }
+  .idx-p { grid-area: p; }
+  .idx-thumbs { grid-area: th; display: flex; gap: 6px; }
+  .idx-thumbs img { width: 33.33%; height: auto; aspect-ratio: 4 / 3; object-fit: cover; border-radius: 2px; }
+  .idx-n { display: none; }
