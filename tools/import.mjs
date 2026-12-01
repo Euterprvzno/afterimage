@@ -22,6 +22,16 @@ const argOf = (name, fallback) => {
 };
 const force = args.includes('--force');
 const prune = !args.includes('--no-prune');
+
+// 不上站的清单：data/exclude.txt（一行一个文件名，不带 .jpg）
+const EXCLUDE = new Set();
+const exFile = path.join(ROOT, 'data/exclude.txt');
+if (await fs.stat(exFile).catch(() => null)) {
+  for (const line of (await fs.readFile(exFile, 'utf8')).split('\n')) {
+    const name = line.split('#')[0].trim();
+    if (name) EXCLUDE.add(name.replace(/\s+/g, '-'));
+  }
+}
 const JOBS = Math.max(1, parseInt(argOf('--jobs', '4'), 10) || 4);
 const SRC = argOf('--from', DEFAULT_SRC);
 
@@ -68,6 +78,11 @@ for (const cat of CATS) {
     if (!/\.(jpe?g|png)$/i.test(file)) continue;
     const year = path.basename(path.dirname(file));
     if (!/^\d{4}$/.test(year)) continue;
+    const base = path.basename(file).replace(/\.(jpe?g|png)$/i, '');
+    if (EXCLUDE.has(base.replace(/\s+/g, '-'))) {
+      report.push({ rel: path.relative(SRC, file), action: 'exclude' });
+      continue;
+    }
     const relOut = path.join(year, path.basename(file));
     set.add(relOut);
     const dest = path.join(OUT, cat.slug, relOut);
