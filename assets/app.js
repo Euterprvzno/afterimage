@@ -14,6 +14,8 @@ const small = (p) => p.variants[0].src;
 // 按需要的最小档取图：列表用中间档，别一上来就拉 2400
 const pick = (p, w) => (p.variants.find((v) => v.w >= w) || p.variants[p.variants.length - 1]).src;
 const pickAvif = (p, w) => (p.variants.find((v) => v.w >= w) || p.variants[p.variants.length - 1]).avif;
+// 回退链：大图拿不到就退一档，再退一档
+const fbChain = (p) => [480, 240].map((w) => pick(p, w)).join(' ');
 // 散墙里每张占的栏宽不定，交给浏览器按视口猜
 const sizeHint = () => '(max-width: 760px) 94vw, (max-width: 1200px) 46vw, 34vw';
 
@@ -121,7 +123,7 @@ function pageHTML(p, side) {
   return `<div class="leaf ${side}">
     <a href="#/p/${p.id}" aria-label="${esc(p.alt)}">
       <span class="leaf-fill" style="background-image:url('${p.lqip}')"></span>
-      <picture><source type="image/avif" srcset="${avifset(p)}" sizes="(max-width: 900px) 96vw, 44vw"><img src="${pick(p, 960)}" srcset="${srcset(p)}" sizes="(max-width: 900px) 96vw, 44vw" alt="${esc(p.alt)}" width="${p.w}" height="${p.h}" loading="eager" fetchpriority="high" decoding="async"></picture>
+      <picture><source type="image/avif" srcset="${avifset(p)}" sizes="(max-width: 900px) 96vw, 44vw"><img src="${pick(p, 760)}" srcset="${srcset(p)}" sizes="(max-width: 900px) 96vw, 44vw" alt="${esc(p.alt)}" width="${p.w}" height="${p.h}" loading="eager" fetchpriority="high" decoding="async" data-fb="${fbChain(p)}"></picture>
     </a>
     ${p.title ? `<div class="cap">${esc(p.title)}</div>` : ''}
   </div>`;
@@ -211,9 +213,23 @@ function bindCatView(r) {
   const bind = () => {
     album.querySelectorAll('.pg').forEach((b) => b.addEventListener('click', () => go(Number(b.dataset.dir))));
     album.querySelectorAll('.idx-row').forEach((b) => b.addEventListener('click', () => jump(Number(b.dataset.page))));
-    album.querySelectorAll('img').forEach((img) => {
-      if (img.complete) img.classList.add('is-loaded');
+    album.querySelectorAll('.spread .leaf img').forEach((img) => {
+      if (img.complete && img.naturalWidth) img.classList.add('is-loaded');
       else img.addEventListener('load', () => img.classList.add('is-loaded'), { once: true });
+      // 网差的时候大图可能一直不来：给一次退档重试的机会
+      const chain = (img.dataset.fb || '').split(' ').filter(Boolean);
+      let step = 0;
+      const retry = () => {
+        if (!chain[step]) return;
+        const pic = img.closest('picture');
+        if (pic) pic.querySelectorAll('source').forEach((s) => s.remove());
+        img.removeAttribute('srcset');
+        img.src = chain[step++];
+        img.dataset.retried = '1';
+      };
+      const timer = setTimeout(() => { if (!img.complete || !img.naturalWidth) retry(); }, 7000);
+      img.addEventListener('error', () => { clearTimeout(timer); retry(); }, { once: false });
+      img.addEventListener('load', () => clearTimeout(timer), { once: true });
     });
     requestAnimationFrame(() => {
       const sp = document.getElementById('spread');
@@ -225,7 +241,7 @@ function bindCatView(r) {
         const n = perPage();
         for (const p of list.slice(state.pageIdx * n, state.pageIdx * n + n)) {
           const im = new Image();
-          im.src = pick(p, innerWidth < 900 ? 480 : 960);
+          im.src = pick(p, innerWidth < 900 ? 480 : 760);
         }
       }, { timeout: 2500 });
     }
@@ -429,7 +445,7 @@ function aboutView() {
 /* ---------------- 启动 ---------------- */
 // 清单文件名自带版本号（构建时换掉占位符）。GitHub Pages 的 CDN 不看查询串，
 // 只有换路径才真换：所以用 photos-<hash>.json，不用 ?v=
-const res = await fetch('data/photos-5628fa1c.json', { cache: 'no-cache' });
+const res = await fetch('data/photos-d25986dc.json', { cache: 'no-cache' });
 state.data = await res.json();
 buildNav();
 addEventListener('hashchange', () => render(true));
