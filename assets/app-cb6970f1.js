@@ -225,7 +225,7 @@ function bindCatView(r) {
       const armTimer = () => {
         clearTimeout(timer);
         if (!chain[step]) return;
-        timer = setTimeout(attempt, step === 0 ? 6000 : 9000);
+        timer = setTimeout(() => { if (!(img.complete && img.naturalWidth)) attempt(); }, 12000);
       };
       const attempt = () => {
         const next = chain[step];
@@ -235,10 +235,15 @@ function bindCatView(r) {
         img.removeAttribute('srcset');
         img.src = next;
         img.dataset.try = String(step);
-        step++;
+        step = Math.max(step + 1, 1);
         armTimer();
       };
-      img.addEventListener('load', () => { clearTimeout(timer); img.classList.add('is-loaded'); }, { once: false });
+      img.addEventListener('load', () => {
+        clearTimeout(timer);
+        img.classList.add('is-loaded');
+        const fill = img.closest('.leaf')?.querySelector('.leaf-fill');
+        if (fill) fill.style.opacity = '0';
+      }, { once: false });
       img.addEventListener('error', () => { clearTimeout(timer); attempt(); }, { once: false });
       if (!(img.complete && img.naturalWidth)) armTimer();
     });

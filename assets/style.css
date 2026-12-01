@@ -183,8 +183,9 @@ a { color: inherit; text-decoration: none; }
   position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center;
   min-height: min(46vh, 430px);
 }
-.leaf a { position: relative; display: block; max-width: 100%; }
-.leaf-fill { position: absolute; inset: 0; background-size: cover; background-position: center; filter: saturate(.9); }
+.leaf a { position: relative; display: flex; justify-content: center; align-items: center; width: 100%; max-width: 100%; }
+.leaf-fill { position: absolute; inset: 0; background-size: cover; background-position: center; filter: saturate(.9); transition: opacity .5s ease; }
+.leaf:has(img.is-loaded) .leaf-fill { opacity: 0; }
 .leaf picture { position: relative; display: block; }
 .leaf img {
   display: block; max-width: 100%; max-height: min(42vh, 400px); width: auto; height: auto;
@@ -339,11 +340,11 @@ body.lb-open { overflow: hidden; }
   .leaf.is-empty { display: none; }
   .spread.is-single .leaf { min-height: auto; }
   .idx-leaf { min-height: min(52vh, 460px); }
-  .leaf a { width: 100%; display: flex; justify-content: center; }
-  .leaf img { max-height: 62vh; max-width: 100%; }
-  .book { padding: 8px; }
+  .leaf a { width: 100%; }
+  .leaf img { max-height: 72vh; max-width: 100%; }
+  .book { padding: 6px; }
   .book-gutter { display: none; }
-  .album { padding-left: 12px; padding-right: 12px; }
+  .album { padding-left: 8px; padding-right: 8px; }
   .album-bar { margin-top: 1.1rem; }
   .album-nav { margin-top: .9rem; }
   .idx-note { display: none; }

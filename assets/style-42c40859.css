@@ -183,8 +183,9 @@ a { color: inherit; text-decoration: none; }
   position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center;
   min-height: min(46vh, 430px);
 }
-.leaf a { position: relative; display: block; max-width: 100%; }
-.leaf-fill { position: absolute; inset: 0; background-size: cover; background-position: center; filter: saturate(.9); }
+.leaf a { position: relative; display: flex; justify-content: center; align-items: center; width: 100%; max-width: 100%; }
+.leaf-fill { position: absolute; inset: 0; background-size: cover; background-position: center; filter: saturate(.9); transition: opacity .5s ease; }
+.leaf:has(img.is-loaded) .leaf-fill { opacity: 0; }
 .leaf picture { position: relative; display: block; }
 .leaf img {
   display: block; max-width: 100%; max-height: min(42vh, 400px); width: auto; height: auto;
@@ -218,11 +219,11 @@ a { color: inherit; text-decoration: none; }
 .idx-y { font-family: var(--serif); font-size: 1.15rem; letter-spacing: .06em; }
 .idx-thumbs { display: flex; gap: 3px; }
 .idx-thumbs img {
-  width: 44px; height: 30px; object-fit: cover; border-radius: 1px;
+  width: 56px; height: 38px; object-fit: cover; border-radius: 1px;
   box-shadow: 0 1px 1px rgba(22, 21, 19, .1), 0 6px 12px -8px rgba(22, 21, 19, .5);
   filter: saturate(.95);
 }
-.idx-dots { border-bottom: 1px dotted var(--line); transform: translateY(-3px); }
+.idx-dots { display: none; }
 .idx-n { font-size: .76rem; color: var(--muted); letter-spacing: .06em; }
 .idx-p { min-width: 2.2em; text-align: right; font-size: .82rem; color: var(--ink-3); }
 .idx-p::before { content: "p."; margin-right: .1em; font-size: .72em; letter-spacing: .04em; }
@@ -237,6 +238,46 @@ a { color: inherit; text-decoration: none; }
 }
 .idx-hint { font-size: .8rem; line-height: 1.9; color: var(--muted); letter-spacing: .04em; margin: 0 0 .4rem; }
 .idx-hint.dim { color: var(--ink-3); }
+
+/* ---------- 关于 ---------- */
+.about { max-width: 44rem; margin: 0 auto; padding: clamp(2rem, 6vw, 4.2rem) clamp(1rem, 4vw, 3rem) 4rem; }
+.about h1 {
+  font-family: var(--serif); font-weight: 400; font-size: clamp(2rem, 4vw, 2.8rem);
+  letter-spacing: .12em; margin: 0 0 1.8rem;
+}
+.about h2 {
+  font-family: var(--serif); font-weight: 400; font-size: clamp(1.15rem, 2vw, 1.35rem);
+  letter-spacing: .08em; margin: 2.6rem 0 .8rem;
+}
+.about p { font-size: .98rem; line-height: 1.95; margin: 0 0 1.1rem; }
+.about ul { margin: 0 0 1.2rem; padding-left: 1.2rem; font-size: .95rem; line-height: 2; }
+.about code {
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: .86em;
+  background: rgba(22, 21, 19, .05); padding: .1em .35em; border-radius: 2px;
+}
+.footer {
+  max-width: var(--max); margin: clamp(2rem, 5vw, 4rem) auto 0;
+  padding: 2.2rem clamp(1rem, 4vw, 3rem) 3rem; border-top: 1px solid var(--rule);
+  color: var(--muted); font-size: .78rem; line-height: 1.9;
+}
+.footer p { margin: 0; }
+
+}
+/* ---------- 翻页 ---------- */
+.album-nav {
+  display: flex; align-items: center; justify-content: space-between;
+  margin-top: 1.1rem; color: var(--ink-3);
+}
+.album-nav .pg {
+  appearance: none; background: none; border: 1px solid var(--line); border-radius: 999px;
+  width: 2.6rem; height: 2.6rem; font-size: 1.1rem; line-height: 1; color: var(--ink);
+  cursor: pointer; transition: background .2s ease, border-color .2s ease, transform .2s ease;
+}
+.album-nav .pg:hover:not(:disabled) { background: rgba(22, 21, 19, .05); transform: translateY(-1px); }
+.album-nav .pg:disabled { opacity: .28; cursor: default; }
+.album-nav .pg:focus-visible { outline: 2px solid var(--ink); outline-offset: 3px; }
+.pg-count { font-size: .72rem; letter-spacing: .16em; color: var(--ink-3); font-variant-numeric: tabular-nums; }
+.pg-count b { font-weight: 500; color: var(--ink); }
 
 /* ---------- 灯箱 ---------- */
 .lb {
@@ -297,11 +338,13 @@ body.lb-open { overflow: hidden; }
   .spread { grid-template-columns: 1fr; gap: 0; }
   .leaf { min-height: auto; }
   .leaf.is-empty { display: none; }
-  .leaf a { width: 100%; display: flex; justify-content: center; }
-  .leaf img { max-height: 58vh; max-width: 100%; }
-  .book { padding: 10px; }
+  .spread.is-single .leaf { min-height: auto; }
+  .idx-leaf { min-height: min(52vh, 460px); }
+  .leaf a { width: 100%; }
+  .leaf img { max-height: 72vh; max-width: 100%; }
+  .book { padding: 6px; }
   .book-gutter { display: none; }
-  .album { padding-left: 12px; padding-right: 12px; }
+  .album { padding-left: 8px; padding-right: 8px; }
   .album-bar { margin-top: 1.1rem; }
   .album-nav { margin-top: .9rem; }
   .idx-note { display: none; }
@@ -309,13 +352,20 @@ body.lb-open { overflow: hidden; }
   .idx h2 { margin: .3rem 0 1rem; padding-bottom: .8rem; }
   .idx-row { padding: .75rem .2rem; grid-template-columns: auto auto 1fr auto; gap: .6rem; }
   .idx-dots { display: none; }
-  .idx-thumbs img { width: 34px; height: 24px; }
   .idx-thumbs { gap: 2px; }
+}
+
+@media (max-width: 1100px) {
+  .cards { grid-template-columns: repeat(2, 1fr); }
+  .card h2 { font-size: 1.1rem; }
+  .card .meta { flex-wrap: wrap; gap: .3rem .6rem; }
+  .card .count { margin-left: 0; }
 }
 
 @media (max-width: 700px) {
   /* 手机：分类卡改一行一张，别再挤成竖排字 */
   .cards { grid-template-columns: 1fr; gap: 1.6rem; margin: 2.2rem auto; }
+  .card h2 { font-size: 1.25rem; }
   .card figure { aspect-ratio: 3 / 2; }
   .card .meta { margin-top: .7rem; }
   .card h2 { font-size: 1.25rem; }
@@ -348,6 +398,7 @@ body.lb-open { overflow: hidden; }
   .lb-strip button { width: 54px; height: 38px; }
 
   .footer { padding-left: 12px; padding-right: 12px; }
+  .about { padding: 1.8rem 12px 3rem; }
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -355,3 +406,17 @@ body.lb-open { overflow: hidden; }
 }
 
 ::view-transition-old(root), ::view-transition-new(root) { animation-duration: .28s; }
+
+/* 目次小样：手机上铺成一条，别缩成邮票 */
+@media (max-width: 900px) {
+  .idx { width: 100%; }
+  .idx-row {
+    grid-template-columns: auto auto;
+    grid-template-areas: "y p" "th th";
+    row-gap: .55rem; padding: .75rem .1rem;
+  }
+  .idx-y { grid-area: y; }
+  .idx-p { grid-area: p; }
+  .idx-thumbs { grid-area: th; display: flex; gap: 6px; }
+  .idx-thumbs img { width: 33.33%; height: auto; aspect-ratio: 4 / 3; object-fit: cover; border-radius: 2px; }
+  .idx-n { display: none; }
