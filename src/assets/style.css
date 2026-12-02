@@ -497,19 +497,35 @@ body.lb-open { overflow: hidden; }
 .pile {
   position: relative; display: block; width: 100%; border: 0; padding: 0; margin: 0;
   min-height: min(78vh, 760px); overflow: hidden; cursor: pointer;
-  background:
-    radial-gradient(120% 80% at 50% 10%, #f7f3ea 0%, var(--paper) 55%, #e8e2d5 100%);
+  background-color: #b8976c;
+  background-image:
+    /* 桌面暗角 */
+    radial-gradient(130% 90% at 50% 0%, rgba(255, 244, 218, .5), rgba(255, 244, 218, 0) 55%),
+    radial-gradient(120% 120% at 50% 55%, rgba(0, 0, 0, 0) 45%, rgba(58, 38, 20, .38) 100%),
+    /* 木纹：粗一道、细一道 */
+    repeating-linear-gradient(178deg,
+      rgba(96, 64, 32, .10) 0 1px, rgba(255, 246, 226, .05) 1px 3px,
+      rgba(96, 64, 32, 0) 3px 9px),
+    repeating-linear-gradient(176.6deg,
+      rgba(74, 48, 22, .07) 0 2px, rgba(255, 246, 226, .04) 2px 6px,
+      rgba(74, 48, 22, 0) 6px 17px),
+    linear-gradient(180deg, #c6a97e 0%, #b99a6f 42%, #a9875c 100%);
+  background-blend-mode: normal;
   text-align: left;
+  box-shadow: inset 0 -34px 44px -30px rgba(38, 22, 8, .55), inset 0 30px 44px -34px rgba(38, 22, 8, .45);
 }
-.pile::after {
-  content: ""; position: absolute; inset: auto 0 0 0; height: 34%;
-  background: linear-gradient(transparent, rgba(22, 21, 19, .04));
-  pointer-events: none;
+.pile::before {
+  /* 桌面上的细划痕与一点旧漆 */
+  content: ""; position: absolute; inset: 0; pointer-events: none;
+  background-image:
+    radial-gradient(2px 1px at 22% 31%, rgba(255, 250, 236, .18), transparent),
+    radial-gradient(40% 8% at 78% 22%, rgba(255, 250, 236, .10), transparent),
+    radial-gradient(30% 6% at 18% 74%, rgba(90, 60, 30, .12), transparent);
 }
 .pile-card {
   position: absolute; margin: 0; padding: 7px 7px 24px;
   background: #fdfbf6; border-radius: 2px; line-height: 0;
-  box-shadow: 0 1px 1px rgba(22,21,19,.1), 0 22px 38px -22px rgba(22,21,19,.7), 0 4px 10px rgba(22,21,19,.08);
+  box-shadow: 0 1px 1px rgba(46,28,12,.22), 0 18px 30px -18px rgba(46,28,12,.75), 0 3px 8px rgba(46,28,12,.18);
   rotate: var(--rot);
   opacity: 0; translate: 0 -26px; scale: .97;
   animation: pile-in .85s cubic-bezier(.22,.7,.2,1) var(--d) forwards;
