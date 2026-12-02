@@ -76,29 +76,22 @@ function pileView() {
   // 每类各挑一些，撒在桌上看着不偏
   const cats = new Map(categories.map((c) => [c.slug, c.zh]));
   const narrow = window.innerWidth <= 700;
-  const cols = narrow ? 2 : 5, rows = narrow ? 8 : 5;
-  const list = categories.flatMap((c) => photos.filter((p) => p.cat === c.slug).slice(0, 4))
-    .slice(0, cols * rows);
-
-  // 先按格子均匀铺开，再抖动，避免中间空一大块
-  const cells = [];
-  for (let r = 0; r < rows; r++) for (let c = 0; c < cols; c++) cells.push([c, r]);
-  const seed = list.map((p) => h32(p.id)).reduce((a, b) => (a * 31 + b) >>> 0, 7);
-  for (let i = cells.length - 1; i > 0; i--) {
-    const j = (h32(list[i % list.length].id + i) + seed) % (i + 1);
-    [cells[i], cells[j]] = [cells[j], cells[i]];
-  }
+  const total = narrow ? 18 : 26;
+  const list = categories.flatMap((c) => photos.filter((p) => p.cat === c.slug).slice(0, 5)).slice(0, total);
 
   const cards = list.map((p, i) => {
     const h = h32(p.id);
-    const [col, row] = cells[i % cells.length];
-    const jx = ((h % 9) - 4) * (narrow ? 1.4 : 0.7);
-    const jy = (((h >> 3) % 9) - 4) * (narrow ? 1.0 : 1.0);
-    const left = Math.max(-3, (col * (100 / cols)) + jx - (narrow ? 1 : 2));
-    const top = Math.max(0.5, (row * (narrow ? 11.5 : (100 / rows))) + jy + 1);
+    const a = (h % 360) * Math.PI / 180;
+    const r = Math.pow(((h >> 7) % 1000) / 1000, 0.75);      // 中间密，边上稀
+    const w = (narrow ? 31 : 17) + ((h >> 9) % (narrow ? 9 : 8));
+    const spreadX = narrow ? 30 : 26, spreadY = narrow ? 30 : 30;
+    const dx = Math.cos(a) * r * spreadX;
+    const dy = Math.sin(a) * r * spreadY;
+    const left = Math.min(100 - w - 1, Math.max(1, 50 - w / 2 + dx));
+    const top = Math.min(narrow ? 70 : 64, Math.max(1, (narrow ? 38 : 40) + dy));
     const rot = ((h >> 6) % 27) - 13;
-    const w = (narrow ? 34 : 16) + ((h >> 9) % (narrow ? 6 : 8));
-    return `<figure class="pile-card" style="left:${left.toFixed(1)}%;top:${top.toFixed(1)}%;width:${w}%;--rot:${rot}deg;--d:${120 + i * 45}ms;z-index:${(h >> 12) % 20}">
+    const z = 40 - Math.round(r * 24) + ((h >> 12) % 5);
+    return `<figure class="pile-card" style="left:${left.toFixed(1)}%;top:${top.toFixed(1)}%;width:${w}%;--rot:${rot}deg;--d:${120 + i * 40}ms;z-index:${z}">
       <picture><source type="image/avif" srcset="${avifset(p)}" sizes="30vw"><img src="${pick(p, 480)}" srcset="${srcset(p)}" sizes="30vw" alt="" width="${p.w}" height="${p.h}" loading="eager" decoding="async"></picture>
       <figcaption>${p.year} · ${esc(cats.get(p.cat) || '')}</figcaption>
     </figure>`;
