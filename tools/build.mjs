@@ -225,10 +225,16 @@ const sortFn = (a, b) => b.date.localeCompare(a.date) || a.seq - b.seq || a.id.l
 photos.sort(sortFn);
 for (const list of byCat.values()) list.sort(sortFn);
 
+// 封面：data/covers.json 里指定哪张就用哪张，没写就退回第一张
+const coverCfg = await fs.readFile(path.join(ROOT, 'data/covers.json'), 'utf8')
+  .then(JSON.parse).catch(() => ({}));
+
 const categories = cfg.categories.map((c) => {
   const list = byCat.get(c.slug);
   const years = [...new Set(list.map((p) => p.year))].sort((a, b) => b - a);
-  return { ...c, count: list.length, years, cover: list[0]?.id ?? null };
+  const want = coverCfg[c.slug];
+  const cover = list.some((p) => p.id === want) ? want : (list[0]?.id ?? null);
+  return { ...c, count: list.length, years, cover };
 }).filter((c) => c.count > 0);
 
 // hero：每年每类挑一张，年份轮流取，最多 8 张（免得一整排都是同一年的）
