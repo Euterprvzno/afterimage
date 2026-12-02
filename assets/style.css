@@ -748,3 +748,36 @@ body.is-desk {
 .plate-en { font-size: .6rem; letter-spacing: .34em; text-transform: uppercase; color: var(--muted); }
 .plate-line { font-size: .58rem; letter-spacing: .28em; color: var(--muted); opacity: .8; }
 .idx-cover .idx-hint { margin-top: .2rem; }
+
+/* ---------- 藏书票做旧 ---------- */
+.plate { rotate: -.4deg; }
+.plate-frame {
+  padding: 10px;
+  background:
+    radial-gradient(circle at 16% 20%, rgba(146, 106, 58, .12), transparent 24%),
+    radial-gradient(circle at 82% 12%, rgba(146, 106, 58, .07), transparent 20%),
+    radial-gradient(circle at 74% 84%, rgba(146, 106, 58, .10), transparent 26%),
+    radial-gradient(circle at 28% 88%, rgba(146, 106, 58, .06), transparent 22%),
+    linear-gradient(178deg, #fbf2dd 0%, #f4e7ca 58%, #ecdcbb 100%);
+  border: 1px solid rgba(120, 92, 58, .42);
+  box-shadow:
+    inset 0 0 26px rgba(146, 108, 60, .20),
+    0 1px 1px rgba(60, 42, 22, .12),
+    0 16px 26px -22px rgba(60, 42, 22, .55);
+}
+.plate-frame::after { border-color: rgba(120, 92, 58, .26); }
+.plate-frame img {
+  filter: sepia(.10) saturate(.92) contrast(1.03) brightness(.99);
+  box-shadow: inset 0 0 0 1px rgba(90, 66, 38, .18);
+}
+.plate-frame::before {
+  /* 纸上的小霉点，别太多 */
+  content: ""; position: absolute; inset: 0; pointer-events: none;
+  background-image:
+    radial-gradient(1.4px 1.2px at 21% 34%, rgba(120, 88, 50, .22), transparent),
+    radial-gradient(1.2px 1.1px at 63% 18%, rgba(120, 88, 50, .18), transparent),
+    radial-gradient(1.6px 1.3px at 84% 62%, rgba(120, 88, 50, .16), transparent),
+    radial-gradient(1.1px 1px at 37% 78%, rgba(120, 88, 50, .18), transparent);
+}
+.plate-zh { color: #4a3b28; }
+.plate-en, .plate-line { color: rgba(96, 78, 54, .72); }
