@@ -596,3 +596,88 @@ body.is-desk .card .en, body.is-desk .card .count, body.is-desk .card p { color:
 body.is-desk .cards p, body.is-desk .river a::after { color: rgba(240, 230, 210, .5); }
 body.is-desk .pile-again button { color: rgba(240, 230, 210, .55); }
 body.is-desk .pile-again button:hover { color: #fff6e8; }
+
+/* ---------- 木桌层次 & 相纸立体感（覆盖旧色） ---------- */
+body.is-desk {
+  background-color: #3d2c1e;
+  background-image:
+    radial-gradient(85% 55% at 50% 14%, rgba(255, 233, 194, .17), rgba(255, 233, 194, 0) 62%),
+    radial-gradient(120% 100% at 50% 60%, rgba(0, 0, 0, 0) 38%, rgba(0, 0, 0, .5) 100%),
+    repeating-linear-gradient(180deg,
+      rgba(255, 240, 210, .028) 0 156px, rgba(0, 0, 0, .34) 156px 159px, rgba(0, 0, 0, 0) 159px 162px),
+    repeating-linear-gradient(178.4deg,
+      rgba(255, 232, 194, .05) 0 1px, rgba(0, 0, 0, 0) 1px 5px, rgba(0, 0, 0, .17) 5px 9px),
+    repeating-linear-gradient(176deg,
+      rgba(255, 232, 194, .03) 0 2px, rgba(0, 0, 0, .11) 2px 11px, rgba(0, 0, 0, 0) 11px 27px),
+    linear-gradient(180deg, #4b3827 0%, #3d2c1d 42%, #231810 100%);
+  background-attachment: fixed;
+}
+body.is-desk .masthead { background: rgba(24, 17, 11, .5); }
+
+.pile-card {
+  padding: 9px 9px 27px;
+  background: linear-gradient(178deg, #fffdf7 0%, #f8f2e4 62%, #efe7d5 100%);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, .85),
+    inset 0 -1px 0 rgba(120, 95, 65, .25),
+    0 2px 3px rgba(12, 8, 4, .34),
+    0 14px 24px -14px rgba(10, 6, 2, .55),
+    0 32px 52px -34px rgba(8, 5, 2, .7);
+}
+.pile-card::after {
+  content: ""; position: absolute; inset: 0; pointer-events: none; border-radius: 2px;
+  background:
+    linear-gradient(148deg, rgba(255, 255, 255, .5) 0%, rgba(255, 255, 255, 0) 34%),
+    linear-gradient(325deg, rgba(60, 40, 20, .14) 0%, rgba(60, 40, 20, 0) 38%);
+}
+.pile-card img { box-shadow: inset 0 0 0 1px rgba(30, 20, 10, .18); }
+
+/* 内页：相纸托在纸页上，有一点厚度 */
+.leaf a {
+  padding: 8px 8px 10px;
+  background: linear-gradient(178deg, #fffdf7, #f6efdf);
+  box-shadow: 0 1px 2px rgba(22, 21, 19, .10), 0 16px 30px -22px rgba(22, 21, 19, .55);
+  border-radius: 2px;
+}
+.leaf img { box-shadow: 0 1px 1px rgba(0, 0, 0, .12); }
+.leaf a:hover { box-shadow: 0 2px 4px rgba(22, 21, 19, .14), 0 22px 38px -22px rgba(22, 21, 19, .6); }
+.cov img { box-shadow: 0 2px 3px rgba(22, 21, 19, .12), 0 20px 34px -24px rgba(22, 21, 19, .55); }
+
+/* 桌面再补一层：一束光、板缝、左右压暗、摞下的接触阴影 */
+body.is-desk {
+  background-image:
+    radial-gradient(58% 38% at 20% 16%, rgba(255, 241, 210, .20), rgba(255, 241, 210, 0) 62%),
+    radial-gradient(85% 55% at 50% 20%, rgba(255, 233, 194, .14), rgba(255, 233, 194, 0) 66%),
+    radial-gradient(120% 100% at 50% 62%, rgba(0, 0, 0, 0) 34%, rgba(0, 0, 0, .58) 100%),
+    repeating-linear-gradient(180deg,
+      rgba(255, 240, 210, .035) 0 152px, rgba(0, 0, 0, .45) 152px 156px, rgba(0, 0, 0, 0) 156px 160px),
+    repeating-linear-gradient(178.4deg,
+      rgba(255, 232, 194, .055) 0 1px, rgba(0, 0, 0, 0) 1px 5px, rgba(0, 0, 0, .20) 5px 9px),
+    repeating-linear-gradient(176deg,
+      rgba(255, 232, 194, .03) 0 2px, rgba(0, 0, 0, .12) 2px 12px, rgba(0, 0, 0, 0) 12px 29px),
+    linear-gradient(90deg, rgba(0, 0, 0, .38), rgba(0, 0, 0, 0) 16%, rgba(0, 0, 0, 0) 84%, rgba(0, 0, 0, .38)),
+    linear-gradient(180deg, #4e3a28 0%, #3f2e1f 44%, #221710 100%);
+}
+.pile::after {
+  content: ""; position: absolute; left: 50%; top: 52%; translate: -50% 0;
+  width: min(52%, 520px); height: 88px; pointer-events: none; z-index: 0;
+  background: radial-gradient(50% 50% at 50% 50%, rgba(8, 5, 2, .62), rgba(8, 5, 2, 0) 70%);
+  filter: blur(10px);
+}
+
+/* 提一档亮度，让木纹和板缝看得见 */
+body.is-desk {
+  background-color: #4a3728;
+  background-image:
+    radial-gradient(56% 36% at 22% 14%, rgba(255, 242, 214, .22), rgba(255, 242, 214, 0) 64%),
+    radial-gradient(80% 50% at 52% 24%, rgba(255, 234, 196, .16), rgba(255, 234, 196, 0) 68%),
+    radial-gradient(120% 100% at 50% 64%, rgba(0, 0, 0, 0) 32%, rgba(0, 0, 0, .55) 100%),
+    repeating-linear-gradient(180deg,
+      rgba(255, 242, 214, .05) 0 148px, rgba(24, 14, 6, .5) 148px 153px, rgba(255, 242, 214, .04) 153px 156px),
+    repeating-linear-gradient(178.3deg,
+      rgba(255, 236, 200, .07) 0 1px, rgba(0, 0, 0, 0) 1px 5px, rgba(0, 0, 0, .22) 5px 9px),
+    repeating-linear-gradient(176deg,
+      rgba(255, 236, 200, .04) 0 2px, rgba(0, 0, 0, .13) 2px 13px, rgba(0, 0, 0, 0) 13px 30px),
+    linear-gradient(90deg, rgba(0, 0, 0, .34), rgba(0, 0, 0, 0) 15%, rgba(0, 0, 0, 0) 85%, rgba(0, 0, 0, .34)),
+    linear-gradient(180deg, #60492f 0%, #4b3725 46%, #2a1d12 100%);
+}
