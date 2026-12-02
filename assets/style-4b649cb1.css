@@ -558,3 +558,41 @@ body.lb-open { overflow: hidden; }
   .pile-card { animation: none; opacity: 1; translate: 0 0; scale: 1; }
   .pile-hint { animation: none; }
 }
+
+/* ---------- 深木桌：整页 ---------- */
+body.is-desk {
+  background-color: #2c2016;
+  background-image:
+    radial-gradient(120% 70% at 50% 0%, rgba(255, 226, 178, .12), rgba(255, 226, 178, 0) 60%),
+    radial-gradient(120% 110% at 50% 55%, rgba(0, 0, 0, 0) 35%, rgba(0, 0, 0, .55) 100%),
+    repeating-linear-gradient(178.2deg,
+      rgba(255, 231, 191, .035) 0 1px, rgba(0, 0, 0, 0) 1px 4px,
+      rgba(0, 0, 0, .18) 4px 6px),
+    repeating-linear-gradient(176.2deg,
+      rgba(255, 231, 191, .02) 0 2px, rgba(0, 0, 0, .12) 2px 8px,
+      rgba(0, 0, 0, 0) 8px 23px),
+    linear-gradient(180deg, #35261a 0%, #2a1e14 45%, #1d140d 100%);
+  background-attachment: fixed;
+  color: #efe6d6;
+}
+body.is-desk .masthead {
+  background: rgba(26, 18, 12, .55); backdrop-filter: blur(8px);
+  border-bottom-color: rgba(255, 238, 210, .12);
+}
+body.is-desk .brand-zh { color: #f6efe2; }
+body.is-desk .brand-en { color: rgba(240, 230, 210, .55); }
+body.is-desk .nav a { color: rgba(240, 230, 210, .62); }
+body.is-desk .nav a:hover, body.is-desk .nav a[aria-current] { color: #fff6e8; }
+body.is-desk .footer { color: rgba(240, 230, 210, .5); border-top-color: rgba(255, 238, 210, .12); }
+body.is-desk .pile { background: none; box-shadow: none; }
+body.is-desk .pile-hint { color: rgba(245, 235, 215, .62); }
+body.is-desk .pile-card { background: #f8f3e8; }
+body.is-desk .pile-card figcaption { color: rgba(60, 44, 28, .75); }
+body.is-desk .home-hero h1 { color: #f6efe2; }
+body.is-desk .home-hero h1 small { color: rgba(240, 230, 210, .55); }
+body.is-desk .home-hero p { color: rgba(240, 230, 210, .68); }
+body.is-desk .card h2 { color: #f6efe2; }
+body.is-desk .card .en, body.is-desk .card .count, body.is-desk .card p { color: rgba(240, 230, 210, .58); }
+body.is-desk .cards p, body.is-desk .river a::after { color: rgba(240, 230, 210, .5); }
+body.is-desk .pile-again button { color: rgba(240, 230, 210, .55); }
+body.is-desk .pile-again button:hover { color: #fff6e8; }
