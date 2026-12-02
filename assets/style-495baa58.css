@@ -435,3 +435,60 @@ body.lb-open { overflow: hidden; }
 .idx-cov { margin-bottom: 1.2rem; }
 .idx-cov .cov img { max-height: 30vh; }
 .idx-cov .cov figcaption { display: none; }
+
+/* ---------- 首页：信息流 ---------- */
+.ig-head {
+  display: flex; align-items: center; gap: 1.1rem;
+  max-width: 1000px; margin: 0 auto;
+  padding: clamp(1.6rem, 3.4vw, 2.8rem) clamp(1rem, 4vw, 3rem) 1rem;
+}
+.ig-badge {
+  flex: 0 0 auto; width: 4.6rem; height: 4.6rem; border-radius: 50%;
+  display: grid; place-items: center; border: 1px solid var(--line);
+  font-family: var(--serif); font-size: 1.9rem; letter-spacing: .04em; color: var(--ink);
+  background: radial-gradient(circle at 30% 25%, #fbf8f1, #efe9dd 70%);
+}
+.ig-meta { min-width: 0; }
+.ig-handle { margin: 0 0 .35rem; font-size: .92rem; letter-spacing: .14em; color: var(--ink); }
+.ig-stats { margin: 0 0 .45rem; font-size: .78rem; letter-spacing: .1em; color: var(--muted); font-variant-numeric: tabular-nums; }
+.ig-stats b { font-weight: 500; color: var(--ink); }
+.ig-bio { margin: 0; font-size: .85rem; line-height: 1.7; color: var(--muted); }
+.ig-chips {
+  max-width: 1000px; margin: 0 auto .9rem;
+  padding: 0 clamp(1rem, 4vw, 3rem);
+  display: flex; gap: .4rem; overflow-x: auto; scrollbar-width: none;
+}
+.ig-chips::-webkit-scrollbar { display: none; }
+.ig-chips a {
+  flex: 0 0 auto; font-size: .76rem; letter-spacing: .06em; padding: .3rem .7rem;
+  border: 1px solid var(--line); border-radius: 999px; color: var(--muted);
+  transition: color .2s ease, border-color .2s ease;
+}
+.ig-chips a:hover { color: var(--ink); border-color: rgba(22,21,19,.35); }
+.ig-chips a[aria-current="true"] { background: var(--ink); border-color: var(--ink); color: var(--paper); }
+
+.feed {
+  display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px;
+  max-width: 1000px; margin: 0 auto;
+  padding: 0 clamp(1rem, 4vw, 3rem) 4rem;
+}
+.ig-tile {
+  position: relative; aspect-ratio: 1; overflow: hidden; border-radius: 2px;
+  background: var(--paper-2); display: block;
+}
+.ig-tile img { width: 100%; height: 100%; object-fit: cover; transition: transform .6s cubic-bezier(.2,.8,.2,1), filter .4s ease; }
+.ig-tile:hover img { transform: scale(1.03); }
+.ig-cap {
+  position: absolute; left: 0; right: 0; bottom: 0; padding: .5rem .55rem;
+  font-size: .68rem; letter-spacing: .08em; color: #f6f2ea;
+  background: linear-gradient(transparent, rgba(16,15,13,.55));
+  opacity: 0; transition: opacity .3s ease;
+}
+.ig-tile:hover .ig-cap, .ig-tile:focus-visible .ig-cap { opacity: 1; }
+.ig-tile:focus-visible { outline: 2px solid var(--ink); outline-offset: -2px; }
+@media (max-width: 700px) {
+  .ig-head { gap: .8rem; padding-top: 1.2rem; }
+  .ig-badge { width: 3.4rem; height: 3.4rem; font-size: 1.4rem; }
+  .feed { gap: 3px; padding-left: 3px; padding-right: 3px; }
+  .ig-cap { display: none; }
+}
