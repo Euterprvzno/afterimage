@@ -226,12 +226,17 @@ function indexSpread(list, cat, pages, n, cover) {
 
   const right = (cover && n > 1)
     ? `<div class="leaf idx-cover">
-        <div class="fly" style="background-image:url('${small(cover)}')" aria-hidden="true"></div>
-        <div class="fly-text">
-          <p class="idx-kicker">${esc(cat.en)}</p>
-          <p class="fly-say">${esc(cat.blurb)}</p>
-          <p class="fly-hint">按年份排。点一行，翻到那年的第一页。</p>
-        </div>
+        <figure class="plate">
+          <div class="plate-frame">
+            <picture><source type="image/avif" srcset="${avifset(cover)}" sizes="30vw"><img src="${pick(cover, 760)}" srcset="${srcset(cover)}" sizes="30vw" alt="${esc(cover.alt)}" width="${cover.w}" height="${cover.h}" loading="eager" decoding="async" data-fb="${fbChain(cover)}"></picture>
+          </div>
+          <figcaption>
+            <span class="plate-zh">${esc(cat.zh)}</span>
+            <span class="plate-en">${esc(cat.en)}</span>
+            <span class="plate-line">EX LIBRIS · 残影</span>
+          </figcaption>
+        </figure>
+        <p class="idx-hint dim">按年份排。点一行，翻到那年的第一页。</p>
       </div>`
     : '';
 

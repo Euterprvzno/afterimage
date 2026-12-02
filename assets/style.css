@@ -729,3 +729,22 @@ body.is-desk {
     linear-gradient(90deg, rgba(0, 0, 0, .32), rgba(0, 0, 0, 0) 15%, rgba(0, 0, 0, 0) 85%, rgba(0, 0, 0, .32)),
     linear-gradient(180deg, #60492f 0%, #4b3725 46%, #2a1d12 100%);
 }
+
+/* ---------- 目录右页：藏书票 ---------- */
+.idx-cover { gap: .9rem; }
+.plate { margin: 0; text-align: center; }
+.plate-frame {
+  display: inline-block; padding: 9px; background: #fdfbf4;
+  border: 1px solid rgba(22, 21, 19, .28);
+  box-shadow: 0 1px 1px rgba(22, 21, 19, .08), 0 18px 30px -24px rgba(22, 21, 19, .55);
+  position: relative;
+}
+.plate-frame::after {
+  content: ""; position: absolute; inset: 4px; border: 1px solid rgba(22, 21, 19, .12); pointer-events: none;
+}
+.plate-frame img { display: block; max-width: 100%; max-height: min(34vh, 300px); width: auto; height: auto; }
+.plate figcaption { display: flex; flex-direction: column; gap: .32rem; margin-top: 1rem; }
+.plate-zh { font-family: var(--serif); font-size: 1rem; letter-spacing: .18em; color: var(--ink); }
+.plate-en { font-size: .6rem; letter-spacing: .34em; text-transform: uppercase; color: var(--muted); }
+.plate-line { font-size: .58rem; letter-spacing: .28em; color: var(--muted); opacity: .8; }
+.idx-cover .idx-hint { margin-top: .2rem; }
