@@ -74,19 +74,31 @@ function h32(str) {
 function pileView() {
   const { photos, categories } = state.data;
   // 每类各挑一些，撒在桌上看着不偏
-  const list = categories.flatMap((c) => photos.filter((p) => p.cat === c.slug).slice(0, 2)).slice(0, 12);
   const cats = new Map(categories.map((c) => [c.slug, c.zh]));
+  const narrow = window.innerWidth <= 700;
+  const cols = narrow ? 2 : 5, rows = narrow ? 8 : 5;
+  const list = categories.flatMap((c) => photos.filter((p) => p.cat === c.slug).slice(0, 4))
+    .slice(0, cols * rows);
+
+  // 先按格子均匀铺开，再抖动，避免中间空一大块
+  const cells = [];
+  for (let r = 0; r < rows; r++) for (let c = 0; c < cols; c++) cells.push([c, r]);
+  const seed = list.map((p) => h32(p.id)).reduce((a, b) => (a * 31 + b) >>> 0, 7);
+  for (let i = cells.length - 1; i > 0; i--) {
+    const j = (h32(list[i % list.length].id + i) + seed) % (i + 1);
+    [cells[i], cells[j]] = [cells[j], cells[i]];
+  }
 
   const cards = list.map((p, i) => {
     const h = h32(p.id);
-    const narrow = window.innerWidth <= 700;
-    const cols = narrow ? 3 : 4, col = i % cols, row = Math.floor(i / cols);
-    const jx = ((h % 7) - 3) * 0.9, jy = (((h >> 3) % 7) - 3) * 1.1;
-    const left = (narrow ? 2 : 4) + col * (narrow ? 30 : 23) + jx;
-    const top = (narrow ? 5 : 6) + row * (narrow ? 19 : 26) + jy;
-    const rot = ((h >> 6) % 15) - 7;
-    const w = (narrow ? 30 : 24) + ((h >> 9) % (narrow ? 4 : 5));
-    return `<figure class="pile-card" style="left:${left}%;top:${top}%;width:${w}%;--rot:${rot}deg;--d:${140 + i * 55}ms;z-index:${(h >> 12) % 20}">
+    const [col, row] = cells[i % cells.length];
+    const jx = ((h % 9) - 4) * (narrow ? 1.4 : 0.7);
+    const jy = (((h >> 3) % 9) - 4) * (narrow ? 1.0 : 1.0);
+    const left = Math.max(-3, (col * (100 / cols)) + jx - (narrow ? 1 : 2));
+    const top = Math.max(0.5, (row * (narrow ? 11.5 : (100 / rows))) + jy + 1);
+    const rot = ((h >> 6) % 27) - 13;
+    const w = (narrow ? 34 : 16) + ((h >> 9) % (narrow ? 6 : 8));
+    return `<figure class="pile-card" style="left:${left.toFixed(1)}%;top:${top.toFixed(1)}%;width:${w}%;--rot:${rot}deg;--d:${120 + i * 45}ms;z-index:${(h >> 12) % 20}">
       <picture><source type="image/avif" srcset="${avifset(p)}" sizes="30vw"><img src="${pick(p, 480)}" srcset="${srcset(p)}" sizes="30vw" alt="" width="${p.w}" height="${p.h}" loading="eager" decoding="async"></picture>
       <figcaption>${p.year} · ${esc(cats.get(p.cat) || '')}</figcaption>
     </figure>`;
@@ -99,40 +111,42 @@ function pileView() {
     <p class="pile-hint">点一下，摊开</p>`;
 }
 
-/* ---------------- 首页（信息流式） ---------------- */
-function feedView() {
-  const { site, photos, categories } = state.data;
-  const catZh = new Map(categories.map((c) => [c.slug, c.zh]));
-  const feed = photos.map((p, i) => `
-    <a class="ig-tile" href="#/p/${p.id}" aria-label="${esc(p.alt)}">
+/* ---------------- 首页（摊平后：原先的样子） ---------------- */
+function classicView() {
+  const { site, photos, hero, categories } = state.data;
+  const byId = new Map(photos.map((p) => [p.id, p]));
+  const river = hero.map((id) => byId.get(id)).filter(Boolean).map((p, i) => `
+    <a href="#/p/${p.id}" aria-label="${esc(p.alt)}" style="aspect-ratio:${p.ar}">
       <picture>
-        <source type="image/avif" srcset="${avifset(p)}" sizes="(max-width: 700px) 33vw, 30vw">
-        <img src="${pick(p, 480)}" srcset="${srcset(p)}" sizes="(max-width: 700px) 33vw, 30vw" alt="" width="${p.w}" height="${p.h}" loading="${i < 9 ? 'eager' : 'lazy'}" decoding="async">
+        <source type="image/avif" srcset="${avifset(p)}" sizes="(max-width: 700px) 78vw, 42vw">
+        <img src="${pick(p, 960)}" srcset="${srcset(p)}" sizes="(max-width: 700px) 78vw, 42vw" alt="${esc(p.alt)}" width="${p.w}" height="${p.h}" loading="${i < 3 ? 'eager' : 'lazy'}" fetchpriority="${i === 0 ? 'high' : 'auto'}" decoding="async">
       </picture>
-      <span class="ig-cap">${p.year} · ${esc(catZh.get(p.cat) || '')}</span>
+      <span class="y">${p.year}</span>
     </a>`).join('');
 
-  const chips = `<a href="#/" aria-current="true">全部 ${photos.length}</a>` +
-    categories.map((c) => `<a href="#/c/${c.slug}">${esc(c.zh)} ${c.count}</a>`).join('');
+  const cards = categories.map((c) => {
+    const cover = c.cover ? byId.get(c.cover) : null;
+    return `
+      <a class="card" href="#/c/${c.slug}">
+        <figure>${cover ? `<picture><source type="image/avif" srcset="${avifset(cover)}" sizes="(max-width: 600px) 92vw, (max-width: 900px) 46vw, 30vw"><img src="${pick(cover, 960)}" srcset="${srcset(cover)}" sizes="(max-width: 600px) 92vw, (max-width: 900px) 46vw, 30vw" alt="${esc(cover.alt)}" loading="lazy" decoding="async"></picture>` : ''}</figure>
+        <div class="meta"><h2>${esc(c.zh)}</h2><span class="en">${esc(c.en)}</span><span class="count">${c.count} 张</span></div>
+        <p>${esc(c.blurb)}</p>
+      </a>`;
+  }).join('');
 
-  const years = photos.map((p) => p.year).sort();
   return `
-    <section class="ig-head">
-      <div class="ig-badge" aria-hidden="true">${esc(site.title.slice(0, 1))}</div>
-      <div class="ig-meta">
-        <p class="ig-handle">@paraursula</p>
-        <p class="ig-stats"><b>${photos.length}</b> 张 · <b>${categories.length}</b> 本 · ${years[0]}—${years[years.length - 1]}</p>
-        <p class="ig-bio">${esc(site.sub)}${esc(site.intro)}</p>
-      </div>
+    <section class="home-hero">
+      <h1>${esc(site.title)}<small>${esc(site.en)} · ${esc(site.sub)}</small></h1>
+      <p>${esc(site.intro)}</p>
     </section>
-    <nav class="ig-chips" aria-label="分类">${chips}</nav>
-    <section class="feed">${feed}</section>
+    <div class="river-wrap"><div class="river" aria-label="横着看一眼">${river}</div></div>
+    <section class="cards">${cards}</section>
     <p class="pile-again"><button type="button" id="respread">再撒一次</button></p>`;
 }
 
 function homeView() {
   if (state.pile) return pileView();
-  return feedView();
+  return classicView();
 }
 
 function bindHome() {
