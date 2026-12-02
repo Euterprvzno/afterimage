@@ -57,6 +57,7 @@ function render(animate = false) {
     bindHome();
     if (r.name === 'photo') openLightbox(r.id);
     if (r.name !== 'photo') closeLightbox();
+    document.body.classList.toggle('is-desk', r.name === 'home');
   };
   if (animate && document.startViewTransition) document.startViewTransition(paint);
   else paint();
@@ -82,15 +83,15 @@ function pileView() {
   const cards = list.map((p, i) => {
     const h = h32(p.id);
     const a = (h % 360) * Math.PI / 180;
-    const r = Math.pow(((h >> 7) % 1000) / 1000, 0.75);      // 中间密，边上稀
-    const w = (narrow ? 31 : 17) + ((h >> 9) % (narrow ? 9 : 8));
-    const spreadX = narrow ? 30 : 26, spreadY = narrow ? 30 : 30;
+    const r = Math.pow(((h >>> 7) % 1000) / 1000, 0.55);      // 中间密，边上稀
+    const w = (narrow ? 44 : 22) + ((h >>> 9) % (narrow ? 6 : 9));
+    const spreadX = narrow ? 13 : 11, spreadY = narrow ? 13 : 13;
     const dx = Math.cos(a) * r * spreadX;
     const dy = Math.sin(a) * r * spreadY;
     const left = Math.min(100 - w - 1, Math.max(1, 50 - w / 2 + dx));
-    const top = Math.min(narrow ? 70 : 64, Math.max(1, (narrow ? 38 : 40) + dy));
-    const rot = ((h >> 6) % 27) - 13;
-    const z = 40 - Math.round(r * 24) + ((h >> 12) % 5);
+    const top = Math.min(narrow ? 68 : 54, Math.max(2, (narrow ? 44 : 38) + dy));
+    const rot = ((h >>> 6) % 27) - 13;
+    const z = 40 - Math.round(r * 24) + ((h >>> 12) % 5);
     return `<figure class="pile-card" style="left:${left.toFixed(1)}%;top:${top.toFixed(1)}%;width:${w}%;--rot:${rot}deg;--d:${120 + i * 40}ms;z-index:${z}">
       <picture><source type="image/avif" srcset="${avifset(p)}" sizes="30vw"><img src="${pick(p, 480)}" srcset="${srcset(p)}" sizes="30vw" alt="" width="${p.w}" height="${p.h}" loading="eager" decoding="async"></picture>
       <figcaption>${p.year} · ${esc(cats.get(p.cat) || '')}</figcaption>
