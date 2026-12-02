@@ -420,16 +420,17 @@ body.lb-open { overflow: hidden; }
   .idx-thumbs { grid-area: th; display: flex; gap: 6px; }
   .idx-thumbs img { width: 33.33%; height: auto; aspect-ratio: 4 / 3; object-fit: cover; border-radius: 2px; }
   .idx-n { display: none; }
+}
 
 /* 目次旁边的封面页 */
-.cov { margin: 0; display: flex; flex-direction: column; gap: .9rem; align-items: center; }
+.cov { margin: 0; display: flex; flex-direction: column; gap: .8rem; align-items: flex-start; }
 .cov picture { display: block; line-height: 0; }
 .cov img {
   display: block; width: auto; height: auto; max-width: 100%; max-height: min(48vh, 430px);
   border-radius: 1px; box-shadow: 0 1px 1px rgba(22,21,19,.08), 0 20px 36px -26px rgba(22,21,19,.6);
 }
-.cov figcaption { display: flex; flex-direction: column; gap: .45rem; align-items: center; text-align: center; }
-.cov-say { font-family: var(--serif); font-size: .98rem; letter-spacing: .1em; color: var(--ink-2, #4a463e); }
+.cov figcaption { display: flex; flex-direction: column; gap: .3rem; align-items: flex-start; text-align: left; width: 100%; }
+.cov-say { font-family: var(--serif); font-size: 1rem; letter-spacing: .1em; color: var(--ink); }
 .idx-cover { justify-content: center; gap: 1.4rem; }
 .idx-cov { margin-bottom: 1.2rem; }
 .idx-cov .cov img { max-height: 30vh; }
