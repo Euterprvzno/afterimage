@@ -92,7 +92,7 @@ function pileView() {
     const top = Math.min(narrow ? 68 : 54, Math.max(2, (narrow ? 44 : 38) + dy));
     const rot = ((h >>> 6) % 27) - 13;
     const z = 40 - Math.round(r * 24) + ((h >>> 12) % 5);
-    return `<figure class="pile-card" style="left:${left.toFixed(1)}%;top:${top.toFixed(1)}%;width:${w}%;--rot:${rot}deg;--d:${120 + i * 40}ms;z-index:${z}">
+    return `<figure class="pile-card" style="left:${left.toFixed(1)}%;top:${top.toFixed(1)}%;width:${w}%;--rot:${rot}deg;--d:${220 + i * 85}ms;z-index:${z};--sx:${(dx * 1.5).toFixed(1)}px;--sy:${(dy * 1.5).toFixed(1)}px">
       <picture><source type="image/avif" srcset="${avifset(p)}" sizes="30vw"><img src="${pick(p, 480)}" srcset="${srcset(p)}" sizes="30vw" alt="" width="${p.w}" height="${p.h}" loading="eager" decoding="async"></picture>
       <figcaption>${p.year} · ${esc(cats.get(p.cat) || '')}</figcaption>
     </figure>`;
@@ -156,6 +156,8 @@ function bindHome() {
       }
       window.scrollTo({ top: 0 });
     };
+    const total = 220 + pile.querySelectorAll('.pile-card').length * 85 + 1200;
+    setTimeout(() => pile.classList.add('settled'), total);
     pile.addEventListener('click', open);
     pile.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); open(); } });
   }
@@ -222,33 +224,25 @@ function indexSpread(list, cat, pages, n, cover) {
     </button>`;
   }).join('');
 
-  const cov = cover ? `
-    <figure class="cov">
-      <picture><source type="image/avif" srcset="${avifset(cover)}" sizes="(max-width: 900px) 92vw, 42vw"><img src="${pick(cover, 760)}" srcset="${srcset(cover)}" sizes="(max-width: 900px) 92vw, 42vw" alt="${esc(cover.alt)}" width="${cover.w}" height="${cover.h}" loading="eager" fetchpriority="high" decoding="async" data-fb="${fbChain(cover)}"></picture>
-      <figcaption>
-        <span class="idx-kicker">${esc(cat.zh)}</span>
-        <span class="cov-say">${esc(cat.blurb)}</span>
-      </figcaption>
-    </figure>` : '';
-
-  const note = n > 1
-    ? `<div class="leaf idx-cover">${cov}
-        <div class="idx">
-          <p class="idx-hint">按年份排。点一行，翻到那年的第一页。</p>
-          <p class="idx-hint dim">方向键翻页 · 点照片看大图</p>
+  const right = (cover && n > 1)
+    ? `<div class="leaf idx-cover">
+        <div class="fly" style="background-image:url('${small(cover)}')" aria-hidden="true"></div>
+        <div class="fly-text">
+          <p class="idx-kicker">${esc(cat.en)}</p>
+          <p class="fly-say">${esc(cat.blurb)}</p>
+          <p class="fly-hint">按年份排。点一行，翻到那年的第一页。</p>
         </div>
       </div>`
     : '';
 
   return `<div class="leaf idx-leaf">
     <div class="idx">
-      ${n === 1 && cov ? `<div class="idx-cov">${cov}</div>` : ''}
       <div class="idx-kicker">${esc(cat.en)}</div>
       <h2>目次</h2>
       <div class="idx-rows">${rows}</div>
       <div class="idx-foot">${list.length} 张 · ${pages} 页</div>
     </div>
-  </div>${note}`;
+  </div>${right}`;
 }
 
 function albumHTML(list, cat, pageIdx) {
