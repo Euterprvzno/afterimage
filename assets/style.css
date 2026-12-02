@@ -681,3 +681,51 @@ body.is-desk {
     linear-gradient(90deg, rgba(0, 0, 0, .34), rgba(0, 0, 0, 0) 15%, rgba(0, 0, 0, 0) 85%, rgba(0, 0, 0, .34)),
     linear-gradient(180deg, #60492f 0%, #4b3725 46%, #2a1d12 100%);
 }
+
+/* ---------- 落纸更慢，落完轻轻散开 ---------- */
+.pile-card {
+  opacity: 1; translate: 0 0; scale: 1;
+  animation: pile-in 1.15s cubic-bezier(.2,.72,.2,1) var(--d) backwards;
+  transition: translate 2.4s cubic-bezier(.3,.1,.2,1), rotate 2.4s cubic-bezier(.3,.1,.2,1);
+}
+@keyframes pile-in {
+  from { opacity: 0; translate: 0 -34px; scale: .96; }
+}
+.pile.settled .pile-card { translate: var(--sx, 0px) var(--sy, 0px); }
+
+/* ---------- 目录右页：衬页 ---------- */
+.leaf.idx-cover { position: relative; overflow: hidden; }
+.fly {
+  position: absolute; inset: 0; background-size: cover; background-position: center;
+  opacity: .17; filter: saturate(.75) contrast(1.05) blur(.3px);
+  transform: scale(1.06);
+  -webkit-mask-image: linear-gradient(180deg, rgba(0,0,0,.9), rgba(0,0,0,.5) 55%, rgba(0,0,0,.15));
+  mask-image: linear-gradient(180deg, rgba(0,0,0,.9), rgba(0,0,0,.5) 55%, rgba(0,0,0,.15));
+}
+.fly-text {
+  position: relative; z-index: 1; text-align: center;
+  padding: 2.4rem clamp(1.2rem, 3vw, 2.6rem);
+  max-width: 22rem;
+}
+.fly-say { font-family: var(--serif); font-size: clamp(1.05rem, 1.6vw, 1.3rem); letter-spacing: .12em; color: var(--ink); margin: .55rem 0 1.1rem; }
+.fly-hint { font-size: .72rem; letter-spacing: .1em; color: var(--muted); margin: 0; }
+@media (max-width: 900px) {
+  .fly { opacity: .13; }
+  .fly-text { padding: 1.4rem 1rem; }
+}
+
+/* 木纹再收一点，别像布纹 */
+body.is-desk {
+  background-image:
+    radial-gradient(56% 36% at 22% 14%, rgba(255, 242, 214, .22), rgba(255, 242, 214, 0) 64%),
+    radial-gradient(80% 50% at 52% 24%, rgba(255, 234, 196, .15), rgba(255, 234, 196, 0) 68%),
+    radial-gradient(120% 100% at 50% 64%, rgba(0, 0, 0, 0) 32%, rgba(0, 0, 0, .52) 100%),
+    repeating-linear-gradient(180deg,
+      rgba(255, 242, 214, .045) 0 148px, rgba(24, 14, 6, .46) 148px 153px, rgba(255, 242, 214, .035) 153px 156px),
+    repeating-linear-gradient(178.3deg,
+      rgba(255, 236, 200, .035) 0 1px, rgba(0, 0, 0, 0) 1px 6px, rgba(0, 0, 0, .12) 6px 11px),
+    repeating-linear-gradient(176deg,
+      rgba(255, 236, 200, .025) 0 2px, rgba(0, 0, 0, .07) 2px 14px, rgba(0, 0, 0, 0) 14px 33px),
+    linear-gradient(90deg, rgba(0, 0, 0, .32), rgba(0, 0, 0, 0) 15%, rgba(0, 0, 0, 0) 85%, rgba(0, 0, 0, .32)),
+    linear-gradient(180deg, #60492f 0%, #4b3725 46%, #2a1d12 100%);
+}
