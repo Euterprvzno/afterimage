@@ -1,7 +1,8 @@
 // 残影 · Afterimage — 前端
 const app = document.getElementById('app');
 const nav = document.getElementById('nav');
-const state = { data: null, list: [], filterYear: null, cur: 0 };
+const state = {
+  pile: !sessionStorage.getItem('afterimage:spread'), data: null, list: [], filterYear: null, cur: 0 };
 
 const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const fmtDate = (d) => (d.length === 4 ? `${d} 年` : d.replace(/-/g, '.'));
@@ -53,6 +54,7 @@ function render(animate = false) {
       if (on) a.setAttribute('aria-current', 'page');
     });
     bindCatView(r);
+    bindHome();
     if (r.name === 'photo') openLightbox(r.id);
     if (r.name !== 'photo') closeLightbox();
   };
@@ -60,10 +62,46 @@ function render(animate = false) {
   else paint();
 }
 
+/* ---------------- 首页：先撒一桌，点开摊平 ---------------- */
+const PILE_SEEN = 'afterimage:spread';
+
+function h32(str) {
+  let h = 2166136261;
+  for (let i = 0; i < str.length; i++) { h ^= str.charCodeAt(i); h = Math.imul(h, 16777619); }
+  return h >>> 0;
+}
+
+function pileView() {
+  const { photos, categories } = state.data;
+  // 每类各挑一些，撒在桌上看着不偏
+  const list = categories.flatMap((c) => photos.filter((p) => p.cat === c.slug).slice(0, 2)).slice(0, 12);
+  const cats = new Map(categories.map((c) => [c.slug, c.zh]));
+
+  const cards = list.map((p, i) => {
+    const h = h32(p.id);
+    const narrow = window.innerWidth <= 700;
+    const cols = narrow ? 3 : 4, col = i % cols, row = Math.floor(i / cols);
+    const jx = ((h % 7) - 3) * 0.9, jy = (((h >> 3) % 7) - 3) * 1.1;
+    const left = (narrow ? 2 : 4) + col * (narrow ? 30 : 23) + jx;
+    const top = (narrow ? 5 : 6) + row * (narrow ? 19 : 26) + jy;
+    const rot = ((h >> 6) % 15) - 7;
+    const w = (narrow ? 30 : 24) + ((h >> 9) % (narrow ? 4 : 5));
+    return `<figure class="pile-card" style="left:${left}%;top:${top}%;width:${w}%;--rot:${rot}deg;--d:${140 + i * 55}ms;z-index:${(h >> 12) % 20}">
+      <picture><source type="image/avif" srcset="${avifset(p)}" sizes="30vw"><img src="${pick(p, 480)}" srcset="${srcset(p)}" sizes="30vw" alt="" width="${p.w}" height="${p.h}" loading="eager" decoding="async"></picture>
+      <figcaption>${p.year} · ${esc(cats.get(p.cat) || '')}</figcaption>
+    </figure>`;
+  }).join('');
+
+  return `
+    <button type="button" class="pile" id="pile" aria-label="点一下，把照片摊开">
+      ${cards}
+    </button>
+    <p class="pile-hint">点一下，摊开</p>`;
+}
+
 /* ---------------- 首页（信息流式） ---------------- */
-function homeView() {
+function feedView() {
   const { site, photos, categories } = state.data;
-  const byId = new Map(photos.map((p) => [p.id, p]));
   const catZh = new Map(categories.map((c) => [c.slug, c.zh]));
   const feed = photos.map((p, i) => `
     <a class="ig-tile" href="#/p/${p.id}" aria-label="${esc(p.alt)}">
@@ -88,7 +126,33 @@ function homeView() {
       </div>
     </section>
     <nav class="ig-chips" aria-label="分类">${chips}</nav>
-    <section class="feed">${feed}</section>`;
+    <section class="feed">${feed}</section>
+    <p class="pile-again"><button type="button" id="respread">再撒一次</button></p>`;
+}
+
+function homeView() {
+  if (state.pile) return pileView();
+  return feedView();
+}
+
+function bindHome() {
+  const pile = document.getElementById('pile');
+  if (pile) {
+    const open = () => {
+      sessionStorage.setItem(PILE_SEEN, '1');
+      if (document.startViewTransition && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+        document.startViewTransition(() => { state.pile = false; render(false); });
+      } else {
+        state.pile = false;
+        render(false);
+      }
+      window.scrollTo({ top: 0 });
+    };
+    pile.addEventListener('click', open);
+    pile.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); open(); } });
+  }
+  const again = document.getElementById('respread');
+  if (again) again.addEventListener('click', () => { state.pile = true; render(false); window.scrollTo({ top: 0 }); });
 }
 
 /* ---------------- 分类页 ---------------- */
