@@ -435,3 +435,110 @@ body.lb-open { overflow: hidden; }
 .idx-cov { margin-bottom: 1.2rem; }
 .idx-cov .cov img { max-height: 30vh; }
 .idx-cov .cov figcaption { display: none; }
+
+/* ---------- 首页：信息流 ---------- */
+.ig-head {
+  display: flex; align-items: center; gap: 1.1rem;
+  max-width: 1000px; margin: 0 auto;
+  padding: clamp(1.6rem, 3.4vw, 2.8rem) clamp(1rem, 4vw, 3rem) 1rem;
+}
+.ig-badge {
+  flex: 0 0 auto; width: 4.6rem; height: 4.6rem; border-radius: 50%;
+  display: grid; place-items: center; border: 1px solid var(--line);
+  font-family: var(--serif); font-size: 1.9rem; letter-spacing: .04em; color: var(--ink);
+  background: radial-gradient(circle at 30% 25%, #fbf8f1, #efe9dd 70%);
+}
+.ig-meta { min-width: 0; }
+.ig-handle { margin: 0 0 .35rem; font-size: .92rem; letter-spacing: .14em; color: var(--ink); }
+.ig-stats { margin: 0 0 .45rem; font-size: .78rem; letter-spacing: .1em; color: var(--muted); font-variant-numeric: tabular-nums; }
+.ig-stats b { font-weight: 500; color: var(--ink); }
+.ig-bio { margin: 0; font-size: .85rem; line-height: 1.7; color: var(--muted); }
+.ig-chips {
+  max-width: 1000px; margin: 0 auto .9rem;
+  padding: 0 clamp(1rem, 4vw, 3rem);
+  display: flex; gap: .4rem; overflow-x: auto; scrollbar-width: none;
+}
+.ig-chips::-webkit-scrollbar { display: none; }
+.ig-chips a {
+  flex: 0 0 auto; font-size: .76rem; letter-spacing: .06em; padding: .3rem .7rem;
+  border: 1px solid var(--line); border-radius: 999px; color: var(--muted);
+  transition: color .2s ease, border-color .2s ease;
+}
+.ig-chips a:hover { color: var(--ink); border-color: rgba(22,21,19,.35); }
+.ig-chips a[aria-current="true"] { background: var(--ink); border-color: var(--ink); color: var(--paper); }
+
+.feed {
+  display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px;
+  max-width: 1000px; margin: 0 auto;
+  padding: 0 clamp(1rem, 4vw, 3rem) 4rem;
+}
+.ig-tile {
+  position: relative; aspect-ratio: 1; overflow: hidden; border-radius: 2px;
+  background: var(--paper-2); display: block;
+}
+.ig-tile img { width: 100%; height: 100%; object-fit: cover; transition: transform .6s cubic-bezier(.2,.8,.2,1), filter .4s ease; }
+.ig-tile:hover img { transform: scale(1.03); }
+.ig-cap {
+  position: absolute; left: 0; right: 0; bottom: 0; padding: .5rem .55rem;
+  font-size: .68rem; letter-spacing: .08em; color: #f6f2ea;
+  background: linear-gradient(transparent, rgba(16,15,13,.55));
+  opacity: 0; transition: opacity .3s ease;
+}
+.ig-tile:hover .ig-cap, .ig-tile:focus-visible .ig-cap { opacity: 1; }
+.ig-tile:focus-visible { outline: 2px solid var(--ink); outline-offset: -2px; }
+@media (max-width: 700px) {
+  .ig-head { gap: .8rem; padding-top: 1.2rem; }
+  .ig-badge { width: 3.4rem; height: 3.4rem; font-size: 1.4rem; }
+  .feed { gap: 3px; padding-left: 3px; padding-right: 3px; }
+  .ig-cap { display: none; }
+}
+
+/* ---------- 首页：撒一桌 ---------- */
+.pile {
+  position: relative; display: block; width: 100%; border: 0; padding: 0; margin: 0;
+  min-height: min(78vh, 760px); overflow: hidden; cursor: pointer;
+  background:
+    radial-gradient(120% 80% at 50% 10%, #f7f3ea 0%, var(--paper) 55%, #e8e2d5 100%);
+  text-align: left;
+}
+.pile::after {
+  content: ""; position: absolute; inset: auto 0 0 0; height: 34%;
+  background: linear-gradient(transparent, rgba(22, 21, 19, .04));
+  pointer-events: none;
+}
+.pile-card {
+  position: absolute; margin: 0; padding: 7px 7px 24px;
+  background: #fdfbf6; border-radius: 2px; line-height: 0;
+  box-shadow: 0 1px 1px rgba(22,21,19,.1), 0 22px 38px -22px rgba(22,21,19,.7), 0 4px 10px rgba(22,21,19,.08);
+  rotate: var(--rot);
+  opacity: 0; translate: 0 -26px; scale: .97;
+  animation: pile-in .85s cubic-bezier(.22,.7,.2,1) var(--d) forwards;
+  transition: translate .45s cubic-bezier(.22,.7,.2,1), rotate .45s cubic-bezier(.22,.7,.2,1), box-shadow .3s ease;
+  pointer-events: none;
+}
+.pile-card img { width: 100%; height: auto; display: block; }
+.pile-card figcaption {
+  font-size: .58rem; letter-spacing: .14em; color: var(--muted);
+  text-align: center; padding-top: 7px; line-height: 1.3;
+}
+@keyframes pile-in {
+  to { opacity: 1; translate: 0 0; scale: 1; }
+}
+.pile:hover .pile-card { translate: 0 -8px; box-shadow: 0 1px 1px rgba(22,21,19,.1), 0 30px 48px -24px rgba(22,21,19,.75), 0 6px 12px rgba(22,21,19,.1); }
+.pile-hint {
+  margin: 1.1rem 0 2.6rem; text-align: center;
+  font-size: .72rem; letter-spacing: .34em; color: var(--muted);
+  animation: hint-in 1.2s ease 1.4s both;
+}
+@keyframes hint-in { from { opacity: 0; translate: 0 8px; } to { opacity: 1; translate: 0 0; } }
+.pile-again { text-align: center; padding: 0 0 3rem; margin: 0; }
+.pile-again button {
+  appearance: none; background: none; border: 0; cursor: pointer;
+  font: inherit; font-size: .72rem; letter-spacing: .28em; color: var(--muted);
+  padding: .6rem 1rem;
+}
+.pile-again button:hover { color: var(--ink); }
+@media (prefers-reduced-motion: reduce) {
+  .pile-card { animation: none; opacity: 1; translate: 0 0; scale: 1; }
+  .pile-hint { animation: none; }
+}
