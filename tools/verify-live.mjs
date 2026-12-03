@@ -74,6 +74,19 @@ async function checkOnce() {
   const r = await get(BASE + big.src);
   if (!r.ok) return mismatch(`抽检大图 ${big.src} ${r.status}`);
 
+  // 抽 5 张中档图量一下：只报数，不拿它卡发布（网络抖动太大）
+  const samples = live.photos.filter((p) => p.variants.some((v) => v.w === 760)).slice(0, 5);
+  const timings = [];
+  for (const p of samples) {
+    const v = p.variants.find((x) => x.w === 760);
+    const t0 = Date.now();
+    const rr = await get(BASE + v.avif, { cache: 'no-store' });
+    if (rr.ok) timings.push(Date.now() - t0);
+  }
+  timings.sort((a, b) => a - b);
+  const med = timings.length ? timings[Math.floor(timings.length / 2)] : 0;
+  if (timings.length) console.log(`抽样 ${timings.length} 张 760 档：中位 ${med}ms，最慢 ${timings[timings.length - 1]}ms`);
+
   return { ok: true, html, count: live.photos.length };
 }
 

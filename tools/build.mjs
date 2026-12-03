@@ -13,9 +13,9 @@ const ROOT = path.resolve(import.meta.dirname, '..');
 const SRC = path.join(ROOT, 'photos');
 const SITE = path.join(ROOT, '_site');
 const CACHE_FILE = path.join(ROOT, '.cache/build-cache.json');
-const WIDTHS = [240, 480, 760, 960, 1600, 2400];
+const WIDTHS = [240, 480, 760, 960, 1600, 2048];
 const Q = 82;
-const AVIF_Q = 55;   // 同画质下 avif 比 webp 小三四成，老浏览器退回 webp
+const AVIF_Q = 52;   // 同画质下 avif 比 webp 小三四成，老浏览器退回 webp
 
 const cfg = JSON.parse(await fs.readFile(path.join(ROOT, 'data/categories.json'), 'utf8'));
 
@@ -164,7 +164,7 @@ const started = Date.now();
 await fs.mkdir(path.join(SITE, 'assets/p'), { recursive: true });
 await pool(variantTasks, JOBS, async (t) => {
   const img = sharp(t.file).resize({ width: t.w, withoutEnlargement: true });
-  if (t.kind === 'avif') await img.avif({ quality: AVIF_Q, effort: 2 }).toFile(t.out);
+  if (t.kind === 'avif') await img.avif({ quality: AVIF_Q, effort: 3 }).toFile(t.out);
   else await img.webp({ quality: Q, effort: 4 }).toFile(t.out);
 });
 
@@ -320,9 +320,22 @@ await fs.cp(path.join(ROOT, 'src/assets'), path.join(SITE, 'assets'), { recursiv
     }
     for (const list of Object.values(groups)) {
       const extra = list.filter((f) => !html.includes(f)).sort().reverse();
-      for (const f of extra.slice(4)) await fs.rm(path.join(SITE, 'assets', f), { force: true });
+      for (const f of extra.slice(1)) await fs.rm(path.join(SITE, 'assets', f), { force: true });
     }
   }
+}
+// 生成 Service Worker：版本号用 index.html 的指纹，预缓存同版本的关键文件
+{
+  const crypto = await import('node:crypto');
+  const html = await fs.readFile(path.join(SITE, 'index.html'), 'utf8');
+  const buildV = crypto.createHash('sha1').update(html).digest('hex').slice(0, 8);
+  const refs = [...html.matchAll(/assets\/([\w.-]+\.(?:css|js|svg))/g)].map((m) => `./assets/${m[1]}`);
+  const dataRef = (html.match(/data\/photos-[0-9a-f]{8}\.json/) || [])[0];
+  const precache = [...new Set(['./', './index.html', ...refs, ...(dataRef ? [`./${dataRef}`] : [])])];
+  const sw = (await fs.readFile(path.join(ROOT, 'src/sw.js'), 'utf8'))
+    .replaceAll('__BUILD_V__', buildV)
+    .replace('__PRECACHE__', JSON.stringify(precache, null, 2));
+  await fs.writeFile(path.join(SITE, 'sw.js'), sw);
 }
 await fs.cp(path.join(SITE, 'index.html'), path.join(SITE, '404.html'));
 await fs.writeFile(path.join(SITE, '.nojekyll'), '');
