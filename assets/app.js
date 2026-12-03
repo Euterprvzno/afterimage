@@ -15,10 +15,23 @@ const small = (p) => p.variants[0].src;
 // 按需要的最小档取图：列表用中间档，别一上来就拉 2400
 const pick = (p, w) => (p.variants.find((v) => v.w >= w) || p.variants[p.variants.length - 1]).src;
 const pickAvif = (p, w) => (p.variants.find((v) => v.w >= w) || p.variants[p.variants.length - 1]).avif;
+
+// 按场景给档位，别让 retina 把大图拉出来
+const upto = (p, max) => {
+  const list = p.variants.filter((v) => v.w <= max);
+  return list.length ? list : [p.variants[0]];
+};
+const setOf = (p, max, key) => upto(p, max).map((v) => `${v[key]} ${v.w}w`).join(', ');
+const listSet = (p) => setOf(p, 480, 'src');
+const listAvif = (p) => setOf(p, 480, 'avif');
+const albumSet = (p) => setOf(p, 960, 'src');
+const albumAvif = (p) => setOf(p, 960, 'avif');
+const lbSet = (p) => setOf(p, innerWidth < 900 ? 1600 : 2048, 'src');
+const lbAvif = (p) => setOf(p, innerWidth < 900 ? 1600 : 2048, 'avif');
 // 回退链：大图拿不到就退一档，再退一档
 // GitHub Pages 偶尔会挂住不返回：同样的图再走一遍 jsDelivr（内容同一份），再不行才退小档
 const JSD = 'https://cdn.jsdelivr.net/gh/Euterprvzno/afterimage@gh-pages/';
-const fbChain = (p) => [pick(p, 760), JSD + pick(p, 760), pick(p, 480), JSD + pick(p, 480), pick(p, 240)].join(' ');
+const fbChain = (p) => [pick(p, 760), pick(p, 480), pick(p, 240)].join(' ');
 // 散墙里每张占的栏宽不定，交给浏览器按视口猜
 const sizeHint = () => '(max-width: 760px) 94vw, (max-width: 1200px) 46vw, 34vw';
 
@@ -93,7 +106,7 @@ function pileView() {
     const rot = ((h >>> 6) % 27) - 13;
     const z = 40 - Math.round(r * 24) + ((h >>> 12) % 5);
     return `<figure class="pile-card" style="left:${left.toFixed(1)}%;top:${top.toFixed(1)}%;width:${w}%;--rot:${rot}deg;--d:${220 + i * 85}ms;z-index:${z};--sx:${(dx * 1.5).toFixed(1)}px;--sy:${(dy * 1.5).toFixed(1)}px">
-      <picture><source type="image/avif" srcset="${avifset(p)}" sizes="30vw"><img src="${pick(p, 480)}" srcset="${srcset(p)}" sizes="30vw" alt="" width="${p.w}" height="${p.h}" loading="eager" decoding="async"></picture>
+      <picture><source type="image/avif" srcset="${setOf(p, 240, 'avif')}" sizes="(max-width:700px) 44vw, 22vw" data-full="${listAvif(p)}"><img src="${pick(p, 240)}" srcset="${setOf(p, 240, 'src')}" sizes="(max-width:700px) 44vw, 22vw" alt="" width="${p.w}" height="${p.h}" loading="eager" decoding="async" data-full="${listSet(p)}"></picture>
       <figcaption>${p.year} · ${esc(cats.get(p.cat) || '')}</figcaption>
     </figure>`;
   }).join('');
@@ -112,8 +125,8 @@ function classicView() {
   const river = hero.map((id) => byId.get(id)).filter(Boolean).map((p, i) => `
     <a href="#/p/${p.id}" aria-label="${esc(p.alt)}" style="aspect-ratio:${p.ar}">
       <picture>
-        <source type="image/avif" srcset="${avifset(p)}" sizes="(max-width: 700px) 78vw, 42vw">
-        <img src="${pick(p, 960)}" srcset="${srcset(p)}" sizes="(max-width: 700px) 78vw, 42vw" alt="${esc(p.alt)}" width="${p.w}" height="${p.h}" loading="${i < 3 ? 'eager' : 'lazy'}" fetchpriority="${i === 0 ? 'high' : 'auto'}" decoding="async">
+        <source type="image/avif" srcset="${listAvif(p)}" sizes="(max-width: 700px) 78vw, (max-width: 900px) 42vw, 28vw">
+        <img src="${pick(p, 480)}" srcset="${listSet(p)}" sizes="(max-width: 700px) 78vw, (max-width: 900px) 42vw, 28vw" alt="${esc(p.alt)}" width="${p.w}" height="${p.h}" loading="${i < 3 ? 'eager' : 'lazy'}" fetchpriority="${i === 0 ? 'high' : 'auto'}" decoding="async">
       </picture>
       <span class="y">${p.year}</span>
     </a>`).join('');
@@ -122,7 +135,7 @@ function classicView() {
     const cover = c.cover ? byId.get(c.cover) : null;
     return `
       <a class="card" href="#/c/${c.slug}">
-        <figure>${cover ? `<picture><source type="image/avif" srcset="${avifset(cover)}" sizes="(max-width: 600px) 92vw, (max-width: 900px) 46vw, 30vw"><img src="${pick(cover, 960)}" srcset="${srcset(cover)}" sizes="(max-width: 600px) 92vw, (max-width: 900px) 46vw, 30vw" alt="${esc(cover.alt)}" loading="lazy" decoding="async"></picture>` : ''}</figure>
+        <figure>${cover ? `<picture><source type="image/avif" srcset="${albumAvif(cover)}" sizes="(max-width: 600px) 92vw, (max-width: 900px) 46vw, 30vw"><img src="${pick(cover, 480)}" srcset="${albumSet(cover)}" sizes="(max-width: 600px) 92vw, (max-width: 900px) 46vw, 30vw" alt="${esc(cover.alt)}" loading="lazy" decoding="async"></picture>` : ''}</figure>
         <div class="meta"><h2>${esc(c.zh)}</h2><span class="en">${esc(c.en)}</span><span class="count">${c.count} 张</span></div>
         <p>${esc(c.blurb)}</p>
       </a>`;
@@ -143,6 +156,25 @@ function homeView() {
   return classicView();
 }
 
+function upgradePile() {
+  const conn = navigator.connection;
+  if (conn && (conn.saveData || /(^|-)2g$/.test(conn.effectiveType || ''))) return;
+  const run = () => {
+    document.querySelectorAll('.pile-card picture').forEach((pic) => {
+      pic.querySelectorAll('source').forEach((so) => {
+        if (so.dataset.full) so.srcset = so.dataset.full;
+      });
+      const img = pic.querySelector('img');
+      if (img && img.dataset.full) {
+        img.sizes = img.sizes;
+        img.srcset = img.dataset.full;
+      }
+    });
+  };
+  if ('requestIdleCallback' in window) requestIdleCallback(run, { timeout: 2500 });
+  else setTimeout(run, 400);
+}
+
 function bindHome() {
   const pile = document.getElementById('pile');
   if (pile) {
@@ -157,7 +189,10 @@ function bindHome() {
       window.scrollTo({ top: 0 });
     };
     const total = 220 + pile.querySelectorAll('.pile-card').length * 85 + 1200;
-    setTimeout(() => pile.classList.add('settled'), total);
+    setTimeout(() => {
+      pile.classList.add('settled');
+      upgradePile();
+    }, total);
     pile.addEventListener('click', open);
     pile.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); open(); } });
   }
@@ -198,7 +233,7 @@ function pageHTML(p, side) {
   return `<div class="leaf ${side}">
     <a href="#/p/${p.id}" aria-label="${esc(p.alt)}">
       <span class="leaf-fill" style="background-image:url('${p.lqip}')"></span>
-      <picture><source type="image/avif" srcset="${avifset(p)}" sizes="(max-width: 900px) 96vw, 44vw"><img src="${pick(p, 760)}" srcset="${srcset(p)}" sizes="(max-width: 900px) 96vw, 44vw" alt="${esc(p.alt)}" width="${p.w}" height="${p.h}" loading="eager" fetchpriority="high" decoding="async" data-fb="${fbChain(p)}"></picture>
+      <picture><source type="image/avif" srcset="${albumAvif(p)}" sizes="(max-width: 900px) 92vw, 42vw"><img src="${pick(p, 760)}" srcset="${albumSet(p)}" sizes="(max-width: 900px) 92vw, 42vw" alt="${esc(p.alt)}" width="${p.w}" height="${p.h}" loading="eager" fetchpriority="high" decoding="async" data-fb="${fbChain(p)}"></picture>
     </a>
     ${p.title ? `<div class="cap">${esc(p.title)}</div>` : ''}
   </div>`;
@@ -228,7 +263,7 @@ function indexSpread(list, cat, pages, n, cover) {
     ? `<div class="leaf idx-cover">
         <figure class="plate">
           <div class="plate-frame">
-            <picture><source type="image/avif" srcset="${avifset(cover)}" sizes="30vw"><img src="${pick(cover, 760)}" srcset="${srcset(cover)}" sizes="30vw" alt="${esc(cover.alt)}" width="${cover.w}" height="${cover.h}" loading="eager" decoding="async" data-fb="${fbChain(cover)}"></picture>
+            <picture><source type="image/avif" srcset="${albumAvif(cover)}" sizes="30vw"><img src="${pick(cover, 760)}" srcset="${albumSet(cover)}" sizes="30vw" alt="${esc(cover.alt)}" width="${cover.w}" height="${cover.h}" loading="eager" decoding="async" data-fb="${fbChain(cover)}"></picture>
           </div>
           <figcaption>
             <span class="plate-zh">${esc(cat.zh)}</span>
@@ -303,7 +338,7 @@ function bindCatView(r) {
       const armTimer = () => {
         clearTimeout(timer);
         if (!chain[step]) return;
-        timer = setTimeout(() => { if (!(img.complete && img.naturalWidth)) attempt(); }, 12000);
+        timer = setTimeout(() => { if (!(img.complete && img.naturalWidth)) attempt(); }, 3000);
       };
       const attempt = () => {
         const next = chain[step];
@@ -313,7 +348,7 @@ function bindCatView(r) {
         img.removeAttribute('srcset');
         img.src = next;
         img.dataset.try = String(step);
-        step = Math.max(step + 1, 1);
+        step += 1;
         armTimer();
       };
       img.addEventListener('load', () => {
@@ -433,7 +468,7 @@ function openLightbox(id) {
       <div class="lb-stage">
         <button class="lb-close" type="button" aria-label="关闭">×</button>
         <button class="lb-prev" type="button" aria-label="上一张">‹</button>
-        <picture><source type="image/avif" srcset="${innerWidth < 900 ? pickAvif(p, 1600) : largestAvif(p)}"><img src="${innerWidth < 900 ? pick(p, 1600) : largest(p)}" alt="${esc(p.alt)}"></picture>
+        <picture><source type="image/avif" srcset="${lbAvif(p)}" sizes="86vw"><img src="${innerWidth < 900 ? pick(p, 1600) : pick(p, 2048)}" srcset="${lbSet(p)}" sizes="86vw" alt="${esc(p.alt)}"></picture>
         <button class="lb-next" type="button" aria-label="下一张">›</button>
       </div>
       <div class="lb-bar">
@@ -539,8 +574,41 @@ function aboutView() {
 /* ---------------- 启动 ---------------- */
 // 清单文件名自带版本号（构建时换掉占位符）。GitHub Pages 的 CDN 不看查询串，
 // 只有换路径才真换：所以用 photos-<hash>.json，不用 ?v=
-const res = await fetch('data/photos-dce71df8.json', { cache: 'no-cache' });
+const res = await fetch('data/photos-7d28c493.json', { cache: 'no-cache' });
 state.data = await res.json();
 buildNav();
 addEventListener('hashchange', () => render(true));
 render(false);
+
+// Service Worker：装一次，之后图片走本地缓存（GitHub Pages 只给 10 分钟缓存头）
+const swOK = location.protocol === 'https:' || ['localhost', '127.0.0.1'].includes(location.hostname);
+if ('serviceWorker' in navigator && swOK) {
+  const boot = () => navigator.serviceWorker.register('./sw.js').catch(() => {});
+  if (document.readyState === 'complete') boot();
+  else window.addEventListener('load', boot, { once: true });
+}
+
+/* ---------------- ?debug=1：看看每张图从哪来、多大、多慢 ---------------- */
+if (new URLSearchParams(location.search).get('debug') === '1') {
+  const box = document.createElement('div');
+  box.id = 'debug-panel';
+  box.style.cssText = 'position:fixed;right:10px;bottom:10px;z-index:9999;max-width:340px;max-height:46vh;overflow:auto;background:rgba(20,14,9,.88);color:#f0e6d6;font:11px/1.5 ui-monospace,SFMono-Regular,Menlo,monospace;padding:8px 10px;border-radius:6px;box-shadow:0 10px 24px -12px #000';
+  box.innerHTML = '<b style="letter-spacing:.1em">图片载入</b><div id="dbg-rows" style="margin-top:4px"></div>';
+  document.body.appendChild(box);
+  const rows = box.querySelector('#dbg-rows');
+  const seen = new Set();
+  const add = (e) => {
+    if (!/\.(avif|webp)$/.test(e.name) || seen.has(e.name)) return;
+    seen.add(e.name);
+    const kb = Math.round((e.transferSize || 0) / 1024);
+    const ms = Math.round(e.duration);
+    const src = e.transferSize === 0 ? (navigator.serviceWorker?.controller ? 'sw' : 'cache') : 'net';
+    const name = e.name.split('/').pop().replace(/\.(avif|webp)$/, '');
+    const line = document.createElement('div');
+    line.textContent = `${name} · ${kb}KB · ${ms}ms · ${src}`;
+    line.style.cssText = 'white-space:nowrap;overflow:hidden;text-overflow:ellipsis;opacity:.9';
+    rows.prepend(line);
+  };
+  performance.getEntriesByType('resource').forEach(add);
+  new PerformanceObserver((list) => list.getEntries().forEach(add)).observe({ type: 'resource', buffered: true });
+}
