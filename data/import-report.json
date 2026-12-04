@@ -1,7 +1,11 @@
 [
   {
-    "rel": "01 城市夜景与灯光/2025/2025-11-03_CITY_04_Street lamp.jpg",
+    "rel": "01 城市夜景与灯光/2017/2017_CITY_08_Rainwalk-03.jpg",
     "action": "skip"
+  },
+  {
+    "rel": "01 城市夜景与灯光/2025/2025-11-03_CITY_04_Street lamp.jpg",
+    "action": "exclude"
   },
   {
     "rel": "01 城市夜景与灯光/2025/2025-11-04_CITY_05_Night road.jpg",
@@ -25,7 +29,7 @@
   },
   {
     "rel": "02 桥与水岸/2025/2025-11-25_WATER_10_hashi2.jpg",
-    "action": "skip"
+    "action": "exclude"
   },
   {
     "rel": "02 桥与水岸/2025/2025-11-25_WATER_11_hashi3.jpg",
@@ -33,7 +37,7 @@
   },
   {
     "rel": "02 桥与水岸/2025/2025-11-25_WATER_12_hashi4.jpg",
-    "action": "skip"
+    "action": "exclude"
   },
   {
     "rel": "02 桥与水岸/2025/2025-11-26_WATER_13_hashi4_1.jpg",
@@ -53,7 +57,7 @@
   },
   {
     "rel": "02 桥与水岸/2026/2026-11-29_WATER_03_DSC00652.jpg",
-    "action": "skip"
+    "action": "exclude"
   },
   {
     "rel": "02 桥与水岸/2026/2026-11-29_WATER_04_DSC00653.jpg",
@@ -69,7 +73,7 @@
   },
   {
     "rel": "02 桥与水岸/2026/2026-11-29_WATER_07_DSC00655.jpg",
-    "action": "skip"
+    "action": "exclude"
   },
   {
     "rel": "02 桥与水岸/2026/2026-11-29_WATER_08_DSC00658.jpg",
@@ -129,7 +133,7 @@
   },
   {
     "rel": "05 自然与天空/2025/2025_NATURE_17_sunshine_2.jpg",
-    "action": "skip"
+    "action": "exclude"
   },
   {
     "rel": "05 自然与天空/2025/2025_NATURE_18_tree01.jpg",
@@ -145,7 +149,7 @@
   },
   {
     "rel": "05 自然与天空/2025/2025_NATURE_21_tree_03.jpg",
-    "action": "skip"
+    "action": "exclude"
   },
   {
     "rel": "05 自然与天空/2025/2025_NATURE_22_tree_05.jpg",
@@ -165,7 +169,7 @@
   },
   {
     "rel": "05 自然与天空/2026/2026-11-29_NATURE_03_DSC00626.jpg",
-    "action": "skip"
+    "action": "exclude"
   },
   {
     "rel": "05 自然与天空/2026/2026-11-29_NATURE_04_DSC00632.jpg",
@@ -185,7 +189,7 @@
   },
   {
     "rel": "05 自然与天空/2026/2026-11-29_NATURE_08_DSC00672.jpg",
-    "action": "skip"
+    "action": "exclude"
   },
   {
     "rel": "05 自然与天空/2026/2026-11-29_NATURE_09_DSC00673.jpg",
@@ -197,7 +201,7 @@
   },
   {
     "rel": "05 自然与天空/2026/2026-11-29_NATURE_11_DSC00677.jpg",
-    "action": "skip"
+    "action": "exclude"
   },
   {
     "rel": "05 自然与天空/2026/2026-11-29_NATURE_12_DSC00625.jpg",
@@ -237,7 +241,7 @@
   },
   {
     "rel": "05 自然与天空/2026/2026-11-29_NATURE_21_DSC00666.jpg",
-    "action": "skip"
+    "action": "exclude"
   },
   {
     "rel": "05 自然与天空/2026/2026-11-29_NATURE_22_DSC00667.jpg",
@@ -249,7 +253,7 @@
   },
   {
     "rel": "05 自然与天空/2026/2026-11-29_NATURE_24_DSC00675.jpg",
-    "action": "skip"
+    "action": "exclude"
   },
   {
     "rel": "05 自然与天空/2026/2026-11-29_NATURE_25_DSC00678.jpg",
@@ -296,26 +300,51 @@
     "action": "skip"
   },
   {
-    "rel": "01 城市夜景与灯光/2017/2017_CITY_08_Rainwalk-03.jpg",
-    "out": "photos/city/2017/2017_CITY_08_Rainwalk-03.jpg",
-    "w": 7952,
-    "h": 5304,
-    "action": "write"
-  },
-  {
-    "rel": "photos/nature/2026/2026-11-29_NATURE_12_DSC00625.jpg",
+    "rel": "photos/city/2025/2025-11-03_CITY_04_Street lamp.jpg",
     "action": "remove"
   },
   {
-    "rel": "photos/nature/2026/2026-11-29_NATURE_13_DSC00627.jpg",
+    "rel": "photos/water/2025/2025-11-25_WATER_10_hashi2.jpg",
     "action": "remove"
   },
   {
-    "rel": "photos/nature/2026/2026-11-29_NATURE_16_DSC00638.jpg",
+    "rel": "photos/water/2025/2025-11-25_WATER_12_hashi4.jpg",
     "action": "remove"
   },
   {
-    "rel": "photos/nature/2026/2026-11-29_NATURE_17_DSC00639.jpg",
+    "rel": "photos/water/2026/2026-11-29_WATER_03_DSC00652.jpg",
+    "action": "remove"
+  },
+  {
+    "rel": "photos/water/2026/2026-11-29_WATER_07_DSC00655.jpg",
+    "action": "remove"
+  },
+  {
+    "rel": "photos/nature/2025/2025_NATURE_17_sunshine_2.jpg",
+    "action": "remove"
+  },
+  {
+    "rel": "photos/nature/2025/2025_NATURE_21_tree_03.jpg",
+    "action": "remove"
+  },
+  {
+    "rel": "photos/nature/2026/2026-11-29_NATURE_03_DSC00626.jpg",
+    "action": "remove"
+  },
+  {
+    "rel": "photos/nature/2026/2026-11-29_NATURE_08_DSC00672.jpg",
+    "action": "remove"
+  },
+  {
+    "rel": "photos/nature/2026/2026-11-29_NATURE_11_DSC00677.jpg",
+    "action": "remove"
+  },
+  {
+    "rel": "photos/nature/2026/2026-11-29_NATURE_21_DSC00666.jpg",
+    "action": "remove"
+  },
+  {
+    "rel": "photos/nature/2026/2026-11-29_NATURE_24_DSC00675.jpg",
     "action": "remove"
   }
 ]
