@@ -4,15 +4,15 @@
    - 页面本身（/、index.html）：network-first，3 秒不来就用缓存
    - 其他同源 GET：stale-while-revalidate
 */
-const V = '5d911867';
+const V = 'ca7148b7';
 const CACHE = `afterimage-${V}`;
 const PRECACHE = [
   "./",
   "./index.html",
   "./assets/favicon-614fa8ad.svg",
   "./assets/style-a4e86b6e.css",
-  "./assets/app-105e9f67.js",
-  "./data/photos-7d28c493.json"
+  "./assets/app-7b741b9a.js",
+  "./data/photos-9f3e64aa.json"
 ];
 
 self.addEventListener('install', (e) => {
