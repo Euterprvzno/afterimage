@@ -15,7 +15,9 @@
     "rollback": "bash tools/rollback.sh",
     "fresh": "rm -rf _site .cache && npm run build",
     "layout": "node tools/layout-check.mjs",
-    "verify": "node tools/verify-live.mjs"
+    "verify": "node tools/verify-live.mjs",
+    "smoke": "node tools/smoke.mjs",
+    "speed": "node tools/speed.mjs"
   },
   "dependencies": {
     "sharp": "^0.35.6"

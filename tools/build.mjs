@@ -256,6 +256,7 @@ for (let i = 0; hero.length < 8; i++) {
 }
 
 const manifest = {
+  schema: 1,
   site: cfg.site,
   generated: new Date().toISOString().slice(0, 10),
   categories,

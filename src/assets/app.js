@@ -228,12 +228,12 @@ function catView(r) {
 // 相册：第一页是目次，后面一页两张（手机一张）。照片铺在纸上不裁切，翻页有按钮/方向键/滑动。
 const perPage = () => (innerWidth < 900 ? 1 : 2);
 
-function pageHTML(p, side) {
+function pageHTML(p, side, first = false) {
   if (!p) return `<div class="leaf ${side} is-empty" aria-hidden="true"></div>`;
   return `<div class="leaf ${side}">
     <a href="#/p/${p.id}" aria-label="${esc(p.alt)}">
       <span class="leaf-fill" style="background-image:url('${p.lqip}')"></span>
-      <picture><source type="image/avif" srcset="${albumAvif(p)}" sizes="(max-width: 900px) 92vw, 42vw"><img src="${pick(p, 760)}" srcset="${albumSet(p)}" sizes="(max-width: 900px) 92vw, 42vw" alt="${esc(p.alt)}" width="${p.w}" height="${p.h}" loading="eager" fetchpriority="high" decoding="async" data-fb="${fbChain(p)}"></picture>
+      <picture><source type="image/avif" srcset="${albumAvif(p)}" sizes="(max-width: 900px) 92vw, 42vw"><img src="${pick(p, 760)}" srcset="${albumSet(p)}" sizes="(max-width: 900px) 92vw, 42vw" alt="${esc(p.alt)}" width="${p.w}" height="${p.h}" loading="${first ? 'eager' : 'lazy'}" ${first ? 'fetchpriority="high"' : ''} decoding="async" data-fb="${fbChain(p)}"></picture>
     </a>
     ${p.title ? `<div class="cap">${esc(p.title)}</div>` : ''}
   </div>`;
@@ -303,7 +303,7 @@ function albumHTML(list, cat, pageIdx) {
     </div>
     <div class="book" id="book" tabindex="0" aria-roledescription="相册" aria-label="${atIndex ? '目次' : `第 ${page} 页，共 ${pages} 页`}">
       <div class="spread${(atIndex ? (n > 1 ? 2 : 1) : cur.length) === 1 ? ' is-single' : ''}" id="spread">
-        ${atIndex ? indexSpread(list, cat, pages, n, list.find((p) => p.id === cat.cover)) : pageHTML(cur[0], 'left') + (cur.length > 1 ? pageHTML(cur[1], 'right') : '')}
+        ${atIndex ? indexSpread(list, cat, pages, n, list.find((p) => p.id === cat.cover)) : pageHTML(cur[0], 'left', page === 1) + (cur.length > 1 ? pageHTML(cur[1], 'right', page === 1) : '')}
       </div>
       ${(atIndex ? (n > 1 ? 2 : 1) : cur.length) > 1 ? '<div class="book-gutter" aria-hidden="true"></div>' : ''}
     </div>
@@ -440,6 +440,12 @@ function bindCatView(r) {
 }
 
 /* ---------------- 灯箱 ---------------- */
+function metaHTML(x) {
+  const c = catOf(x.cat)?.zh || '';
+  const line = [fmtDate(x.date), c, x.title].filter(Boolean).join(' · ');
+  return `${line ? `<span class="lb-line">${esc(line)}</span>` : ''}${x.note ? `<p class="lb-note">${esc(x.note)}</p>` : ''}`;
+}
+
 function photoById(id) { return state.data.photos.find((p) => p.id === id); }
 
 function openLightbox(id) {
@@ -515,9 +521,13 @@ function go(i) {
   state.cur = i;
   const lb = document.querySelector('.lb');
   const img = lb.querySelector('.lb-stage img');
+  // 先给中档，切图立刻有东西看；大图在后台load好了再换上去
+  img.srcset = '';
+  img.src = pick(p, 960);
+  img.alt = p.alt;
   const next = new Image();
   next.src = largest(p);
-  next.onload = () => { img.src = next.src; img.alt = p.alt; };
+  next.onload = () => { if (state.lbList[state.cur] === p) img.src = next.src; };
   const cat = catOf(p.cat);
   lb.querySelector('.lb-meta').innerHTML = metaHTML(p);
   lb.querySelector('.lb-count').textContent = `${i + 1} / ${state.lbList.length}`;
@@ -579,6 +589,29 @@ state.data = await res.json();
 buildNav();
 addEventListener('hashchange', () => render(true));
 render(false);
+
+// ?speed=1：量一下现在这一版图片的真实耗时（TTFB / 总计 / 档位）
+if (new URLSearchParams(location.search).get('speed') === '1') {
+  const box = document.createElement('div');
+  box.style.cssText = 'position:fixed;right:12px;bottom:12px;z-index:99;max-width:46vw;max-height:60vh;overflow:auto;font:11px/1.6 ui-monospace,Menlo,monospace;background:#111e;color:#eee;padding:10px 12px;border-radius:6px';
+  box.textContent = '测速中…';
+  document.body.appendChild(box);
+  (async () => {
+    const list = state.data.photos.filter((p) => p.variants.some((v) => v.w === 760)).slice(0, 8);
+    const rows = [];
+    for (const p of list) {
+      const v = p.variants.find((x) => x.w === 760);
+      const t0 = performance.now();
+      try {
+        const r = await fetch(v.avif, { cache: 'no-store' });
+        const t1 = performance.now();
+        const b = await r.blob();
+        rows.push(`${Math.round(t1 - t0)}ms→${Math.round(performance.now() - t0)}ms ${Math.round(b.size / 1024)}KB ${p.id.slice(0, 22)}`);
+      } catch { rows.push(`失败 ${p.id.slice(0, 22)}`); }
+    }
+    box.textContent = '760 档抽样（首字节→完成）\n' + rows.join('\n');
+  })();
+}
 
 // Service Worker：装一次，之后图片走本地缓存（GitHub Pages 只给 10 分钟缓存头）
 const swOK = location.protocol === 'https:' || ['localhost', '127.0.0.1'].includes(location.hostname);

@@ -25,6 +25,7 @@ try {
 }
 
 const { photos, categories, hero } = data;
+if (data.schema !== 1) problems.push(`清单 schema 是 ${data.schema}，这个版本只认 1`);
 if (!Array.isArray(photos) || !photos.length) problems.push('清单里一张照片都没有');
 
 const ids = new Set();
@@ -56,6 +57,10 @@ for (const c of categories) {
   if (!c.count) problems.push(`类 ${c.slug} 是空的，要么删配置要么补片`);
   if (c.cover && !ids.has(c.cover)) problems.push(`类 ${c.slug} 的封面 ${c.cover} 不存在`);
   if (c.cover && !(await exists(`assets/p/${c.cover}-480.webp`))) problems.push(`类 ${c.slug} 的封面文件缺了`);
+  if (c.cover) {
+    const cp = photos.find((x) => x.id === c.cover);
+    if (cp && (cp.ar < 0.5 || cp.ar > 2)) problems.push(`类 ${c.slug} 的封面比例 ${cp.ar.toFixed(2)} 太偏，换一张`);
+  }
 }
 
 if (!hero?.length) problems.push('首页横卷没有图');
@@ -75,6 +80,15 @@ if (await exists('index.html')) {
     const rel = m[1].replace(/^\.?\//, '');
     if (rel.startsWith('http')) continue;
     if (!(await exists(rel))) problems.push(`index.html 引的 ${rel} 不存在`);
+  }
+  if (!(await exists('sw.js'))) problems.push('少了 sw.js（Service Worker）');
+  const hv = /data\/photos-([0-9a-f]{8})\.json/.exec(html)?.[1];
+  if (!hv) problems.push('index.html 里没有带指纹的清单文件名');
+  else {
+    const a = await fs.readFile(path.join(SITE, 'data/photos.json'), 'utf8');
+    const b = await fs.readFile(path.join(SITE, `data/photos-${hv}.json`), 'utf8').catch(() => null);
+    if (b === null) problems.push(`清单版本文件 photos-${hv}.json 不存在`);
+    else if (a !== b) problems.push('photos.json 与 photos-<hash>.json 内容不一致');
   }
   if (!/rel="icon"/.test(html)) problems.push('index.html 没有 favicon');
   if (!/property="og:image"/.test(html)) problems.push('index.html 没有 og:image');

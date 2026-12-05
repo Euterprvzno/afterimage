@@ -13,7 +13,7 @@ const argOf = (n, d) => {
 };
 const BASE = argOf('--url', 'http://127.0.0.1:4173/');
 const widths = argOf('--widths', '1440,768,390').split(',').map(Number);
-const routes = ['#/', '#/c/water', '#/c/nature', '#/about'];
+const routes = ['#/', '#/c/city', '#/c/water', '#/c/street', '#/c/nature', '#/c/arch', '#/c/still', '#/about'];
 const port = 9333 + Math.floor(Math.random() * 200);
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 

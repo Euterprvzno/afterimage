@@ -5,8 +5,12 @@
    - 其他同源 GET：stale-while-revalidate
 */
 const V = '__BUILD_V__';
-const CACHE = `afterimage-${V}`;
+// 两套缓存：外壳随版本换（html/css/js/清单），图片按内容指纹长期留着。
+// 之前的写法是同一个缓存名，每次发布都把图片一起清了，所以"改一次、慢一次"。
+const CACHE = `afterimage-shell-${V}`;
+const IMG_CACHE = 'afterimage-img-v1';
 const PRECACHE = __PRECACHE__;
+const IMG_RE = /\/assets\/p\/[^/]+\.(?:avif|webp)$/;
 
 self.addEventListener('install', (e) => {
   e.waitUntil(
@@ -19,7 +23,7 @@ self.addEventListener('install', (e) => {
 self.addEventListener('activate', (e) => {
   e.waitUntil(
     caches.keys()
-      .then((keys) => Promise.all(keys.filter((k) => k.startsWith('afterimage-') && k !== CACHE).map((k) => caches.delete(k))))
+      .then((keys) => Promise.all(keys.filter((k) => k.startsWith('afterimage-shell-') && k !== CACHE).map((k) => caches.delete(k))))
       .then(() => self.clients.claim())
   );
 });
@@ -42,8 +46,8 @@ async function networkFirst(req, ms = 3000) {
   }
 }
 
-async function cacheFirst(req) {
-  const cache = await caches.open(CACHE);
+async function cacheFirst(req, name) {
+  const cache = await caches.open(name || CACHE);
   const hit = await cache.match(req);
   if (hit) return hit;
   const res = await fetch(req);
@@ -68,7 +72,10 @@ self.addEventListener('fetch', (e) => {
   if (url.origin !== location.origin) return;
   if (url.pathname.endsWith('/sw.js')) return;
 
-  if (isFingerprinted(url)) {
+  if (IMG_RE.test(url.pathname)) {
+    // 图片：内容指纹当键，永久缓存；换图会换文件名，所以不会串版本
+    e.respondWith(cacheFirst(req, IMG_CACHE));
+  } else if (isFingerprinted(url)) {
     e.respondWith(cacheFirst(req));
   } else if (url.pathname.endsWith('/') || url.pathname.endsWith('/index.html')) {
     e.respondWith(networkFirst(req));
