@@ -798,3 +798,15 @@ body.is-desk {
 .vol-foot { font-size: .74rem; letter-spacing: .22em; color: var(--muted); }
 .vol-note { justify-content: center; gap: .6rem; }
 .vol-say { font-family: var(--serif); font-size: clamp(1.05rem, 1.8vw, 1.4rem); letter-spacing: .1em; margin: 0; color: var(--ink); }
+
+
+/* 卷首在窄屏：别缩在左边，也别比照片页矮一截 */
+@media (max-width: 900px) {
+  .vol { min-height: min(52vh, 420px); align-items: center; text-align: center; padding: 1.2rem 1rem; }
+  .vol-head { align-items: center; }
+  .vol-thumbs { width: 100%; justify-content: center; }
+  .vol-thumbs img { width: auto; flex: 1 1 0; max-width: 31%; height: auto; aspect-ratio: 4 / 3; }
+}
+/* 翻页时最该看清的那行：加深一档 */
+.pg-count { font-size: .8rem; color: #4a463e; }
+.album-bar { color: #4a463e; }
