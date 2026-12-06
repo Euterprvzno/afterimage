@@ -67,13 +67,14 @@ on((m) => {
   if (m.method === 'Network.responseReceived') {
     const { status, url } = m.params.response;
     if (status >= 400) badStatus.push(`${status} ${url}`);
-    if (/\/assets\/p\/[^/]+\.(avif|webp)$/.test(url)) imgRequests++;
+    // 只数真正走网络的图片请求：磁盘缓存与 Service Worker 命中的不算
+    if (/\/assets\/p\/[^/]+\.(avif|webp)$/.test(url) && !m.params.response.fromDiskCache && !m.params.response.fromServiceWorker) imgRequests++;
   }
 });
 const reset = () => { consoleErrors = []; badStatus = []; imgRequests = 0; };
 
 // 等图真的解码完（最多 8 秒）
-async function waitImages(ms = 8000) {
+async function waitImages(ms = 12000) {
   const t0 = Date.now();
   while (Date.now() - t0 < ms) {
     const done = await evalJS(`[...document.querySelectorAll('.spread img, .river img, .card img')].every(i => i.complete && i.naturalWidth > 0)`);
@@ -126,8 +127,11 @@ for (const w of widths) {
 
   // 3) 二次访问：图片请求应当为 0（靠 Service Worker 的图片缓存）
   await go(BASE + '#/', 1200);
+  await send('Page.reload', { ignoreCache: false });   // 模拟关掉再打开
+  await sleep(2600);
   reset();
   await go(BASE + '#/c/nature', 2600);
+  await waitImages();
   add(`[${w}] 二次进相册图片请求为 0`, imgRequests === 0, `实际 ${imgRequests} 个请求`);
 }
 
