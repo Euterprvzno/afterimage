@@ -21,11 +21,11 @@ npm run update
 | 场景 | 用时 |
 |---|---|
 | 什么都没变，整条跑一遍 | 约 8 秒（大头是 gh-pages 那趟 fetch/push） |
-| 冷启动，77 张全压一遍（webp + avif 各四档） | 约 32 秒 |
+| 冷启动，43 张全压一遍（webp + avif 各六档） | 约 30 秒 |
 | 已有产物，只改文案/样式 | 0.1 秒构建 + 推送 |
 
 每档同时出 **webp** 和 **avif**：支持 avif 的浏览器走 avif（同样画质小四成），
-其余退回 webp。`_site` 目前 122 MB（webp 76 + avif 46）。
+其余退回 webp。`_site` 目前 65 MB（webp 43 + avif 22）。
 
 ## 新片入库（02 → 03 → 站上）
 
@@ -83,7 +83,7 @@ photos/<类>/<年>/      母版，进仓库（2400 长边以内的 JPEG）
 data/categories.json   类名、slug、简介、顺序——改这里就改了站上的文字
 tools/pipeline.mjs     npm run update 的壳：导入→构建→自检→发布，算各步用时
 tools/import.mjs       从 iCloud 库导入母版，并行、增量，顺手清理 03 里已删的
-tools/build.mjs        四档 WebP、LQIP、主色、清单、分享图、静态页；增量 + 并行
+tools/build.mjs        六档 WebP/AVIF、LQIP、主色、清单、分享图、静态页；增量 + 并行
 tools/check.mjs        发布前自检：清单、变体、封面、横卷
 tools/layout-check.mjs 版面体检：几个宽度下量 scrollWidth，抓横向溢出
 tools/integrate.mjs    按 plan.json 把定稿复制进 03 并续号记账

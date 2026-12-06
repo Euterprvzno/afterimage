@@ -72,8 +72,10 @@ function render(animate = false) {
     if (r.name !== 'photo') closeLightbox();
     document.body.classList.toggle('is-desk', r.name === 'home');
   };
-  if (animate && document.startViewTransition) document.startViewTransition(paint);
-  else paint();
+  // 视口变化时 View Transition 会被浏览器打断（InvalidStateError），退回直接重画
+  if (animate && document.startViewTransition) {
+    try { const t = document.startViewTransition(paint); t.finished.catch(() => {}); t.ready.catch(() => {}); } catch { paint(); }
+  } else paint();
 }
 
 /* ---------------- 首页：先撒一桌，点开摊平 ---------------- */
@@ -181,7 +183,10 @@ function bindHome() {
     const open = () => {
       sessionStorage.setItem(PILE_SEEN, '1');
       if (document.startViewTransition && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
-        document.startViewTransition(() => { state.pile = false; render(false); });
+        try {
+          const t = document.startViewTransition(() => { state.pile = false; render(false); });
+          t.finished.catch(() => {}); t.ready.catch(() => {});
+        } catch { state.pile = false; render(false); }
       } else {
         state.pile = false;
         render(false);
