@@ -104,6 +104,9 @@ for (const w of widths) {
 
   await evalJS(`document.querySelector('.idx-row')?.click()`);
   await sleep(900);
+  // 分卷后：目次 → 年份卷首（没有照片），再翻一页才是照片
+  await evalJS(`document.querySelector('.pg[data-dir="1"]')?.click()`);
+  await sleep(900);
   const opened = await evalJS(`(() => {
     const a = document.querySelector('.spread .leaf a'); if (a) a.click();
     return location.hash;

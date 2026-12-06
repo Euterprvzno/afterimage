@@ -781,3 +781,20 @@ body.is-desk {
 }
 .plate-zh { color: #4a3b28; }
 .plate-en, .plate-line { color: rgba(96, 78, 54, .72); }
+
+/* ---------- 分卷：每卷先一页卷首 ---------- */
+.vol {
+  display: flex; flex-direction: column; align-items: flex-start; justify-content: center;
+  gap: 1.1rem; padding: clamp(1rem, 3vw, 2.4rem);
+}
+.vol-head { display: flex; flex-direction: column; gap: .2rem; }
+.vol-head h2 {
+  font-family: var(--serif); font-weight: 400; letter-spacing: .06em;
+  font-size: clamp(3.4rem, 7vw, 6rem); line-height: 1; margin: 0;
+  font-variant-numeric: tabular-nums;
+}
+.vol-thumbs { display: flex; gap: 8px; }
+.vol-thumbs img { width: 72px; height: 48px; object-fit: cover; border-radius: 1px; box-shadow: 0 6px 14px -10px rgba(22,21,19,.8); }
+.vol-foot { font-size: .74rem; letter-spacing: .22em; color: var(--muted); }
+.vol-note { justify-content: center; gap: .6rem; }
+.vol-say { font-family: var(--serif); font-size: clamp(1.05rem, 1.8vw, 1.4rem); letter-spacing: .1em; margin: 0; color: var(--ink); }

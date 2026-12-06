@@ -230,8 +230,30 @@ function catView(r) {
     <div class="album" id="album"></div>`;
 }
 
-// 相册：第一页是目次，后面一页两张（手机一张）。照片铺在纸上不裁切，翻页有按钮/方向键/滑动。
+// 相册：第一页是目次，之后按年份分卷——每卷一页卷首（年份、张数、三张小样），再一页两张。
 const perPage = () => (innerWidth < 900 ? 1 : 2);
+
+function volumePlan(list, n) {
+  const years = [...new Set(list.map((p) => p.year))];
+  const plan = [{ kind: 'index' }];
+  for (const y of years) {
+    const items = list.filter((p) => p.year === y);
+    plan.push({ kind: 'vol', year: y, items });
+    for (let i = 0; i < items.length; i += n) plan.push({ kind: 'photos', year: y, items: items.slice(i, i + n) });
+  }
+  return plan;
+}
+
+function volumeHTML(vol, cat, seq, total) {
+  const picks = [vol.items[0], vol.items[Math.floor(vol.items.length / 2)], vol.items[vol.items.length - 1]]
+    .filter((p, i, arr) => p && arr.indexOf(p) === i);
+  const thumbs = picks.map((p) => `<img src="${small(p)}" alt="" loading="lazy" decoding="async" width="72" height="48">`).join('');
+  return `<div class="leaf vol">
+    <div class="vol-head"><span class="idx-kicker">${esc(cat.en)}</span><h2>${vol.year}</h2></div>
+    <div class="vol-thumbs">${thumbs}</div>
+    <div class="vol-foot">${vol.items.length} 张 · 第 ${seq} / ${total} 卷</div>
+  </div>`;
+}
 
 function pageHTML(p, side, first = false) {
   if (!p) return `<div class="leaf ${side} is-empty" aria-hidden="true"></div>`;
@@ -248,8 +270,8 @@ function indexSpread(list, cat, pages, n, cover) {
   const years = [...new Set(list.map((p) => p.year))];
   const rows = years.map((y) => {
     const items = list.filter((p) => p.year === y);
-    const first = list.indexOf(items[0]);
-    const page = Math.floor(first / n) + 1;
+    const plan = volumePlan(list, n);
+    const page = plan.findIndex((p) => p.kind === 'vol' && p.year === y);
     // 一年挑三张做小样，摆在年份旁边，比纯字更像相册
     const picks = [items[0], items[Math.floor(items.length / 2)], items[items.length - 1]]
       .filter((p, i, arr) => p && arr.indexOf(p) === i)
@@ -292,25 +314,42 @@ function indexSpread(list, cat, pages, n, cover) {
 
 function albumHTML(list, cat, pageIdx) {
   const n = perPage();
-  const pages = Math.max(1, Math.ceil(list.length / n));
-  const page = Math.min(pageIdx, pages);
-  const shown = Math.max(1, pages);
+  const plan = volumePlan(list, n);
+  const pages = plan.length - 1;
+  const page = Math.max(0, Math.min(pageIdx, pages));
   const atIndex = page === 0;
-  const first = (page - 1) * n;
-  const cur = atIndex ? [] : list.slice(first, first + n);
-  const label = atIndex ? '目次' : `第 <b>${page}</b> / ${pages} 页`;
+  const at = plan[page];
+  const vols = plan.filter((p) => p.kind === 'vol');
+  const volSeq = at && at.kind !== 'index' ? vols.findIndex((v) => v.year === at.year) + 1 : 0;
+  const photoPages = at && at.kind !== 'index' ? plan.filter((p) => p.kind === 'photos' && p.year === at.year).length : 0;
+  const idxInVol = at && at.kind === 'photos'
+    ? plan.slice(0, page + 1).filter((p) => p.kind === 'photos' && p.year === at.year).length : 0;
+  const label = atIndex ? '目次'
+    : at.kind === 'vol' ? `${at.year} 卷 · 卷首`
+    : `${at.year} 卷 · ${idxInVol} / ${photoPages} 页`;
+
+  let spread;
+  if (atIndex) {
+    spread = indexSpread(list, cat, pages, n, list.find((p) => p.id === cat.cover));
+  } else if (at.kind === 'vol') {
+    spread = volumeHTML(at, cat, volSeq, vols.length) + (n > 1
+      ? `<div class="leaf idx-cover vol-note"><p class="vol-say">${esc(cat.blurb)}</p><p class="idx-hint dim">这一卷 ${at.items.length} 张。方向键继续翻。</p></div>` : '');
+  } else {
+    const first = atIndex ? false : (plan[page - 1]?.kind === 'vol');
+    spread = pageHTML(at.items[0], 'left', first) + (at.items[1] ? pageHTML(at.items[1], 'right', first) : '');
+  }
+
+  const leafCount = atIndex ? (n > 1 ? 2 : 1) : (at.kind === 'photos' ? at.items.length : (n > 1 ? 2 : 1));
 
   return `
     <div class="album-bar">
-      <span>${list.length} 张</span>
+      <span>${list.length} 张 · ${vols.length} 卷</span>
       <span class="album-progress" aria-hidden="true"><i style="transform:scaleX(${atIndex ? 0 : (pages <= 1 ? 1 : (page - 1) / (pages - 1)).toFixed(3)})"></i></span>
       <span>${pages} 页</span>
     </div>
-    <div class="book" id="book" tabindex="0" aria-roledescription="相册" aria-label="${atIndex ? '目次' : `第 ${page} 页，共 ${pages} 页`}">
-      <div class="spread${(atIndex ? (n > 1 ? 2 : 1) : cur.length) === 1 ? ' is-single' : ''}" id="spread">
-        ${atIndex ? indexSpread(list, cat, pages, n, list.find((p) => p.id === cat.cover)) : pageHTML(cur[0], 'left', page === 1) + (cur.length > 1 ? pageHTML(cur[1], 'right', page === 1) : '')}
-      </div>
-      ${(atIndex ? (n > 1 ? 2 : 1) : cur.length) > 1 ? '<div class="book-gutter" aria-hidden="true"></div>' : ''}
+    <div class="book" id="book" tabindex="0" aria-roledescription="相册" aria-label="${label}">
+      <div class="spread${leafCount === 1 ? ' is-single' : ''}" id="spread">${spread}</div>
+      ${leafCount > 1 ? '<div class="book-gutter" aria-hidden="true"></div>' : ''}
     </div>
     <div class="album-nav">
       <button type="button" class="pg" data-dir="-1" ${page === 0 ? 'disabled' : ''} aria-label="上一页">‹</button>
@@ -327,7 +366,7 @@ function bindCatView(r) {
   const cat = catOf(r.slug || photoById(r.id)?.cat) || state.data.categories[0];
   if (!list.length) { album.innerHTML = '<p class="empty">这一格还空着。</p>'; return; }
 
-  const pageCount = () => Math.max(1, Math.ceil(list.length / perPage()));
+  const pageCount = () => Math.max(1, volumePlan(list, perPage()).length - 1);
   state.pageIdx = Math.min(state.pageIdx || 0, pageCount());
 
   const bind = () => {
