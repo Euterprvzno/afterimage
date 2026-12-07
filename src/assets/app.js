@@ -54,6 +54,12 @@ function buildNav() {
     .join('') + `<a href="#/about" data-slug="about">关于</a>`;
 }
 
+// 导航装不下时右缘淡出，提示还能滑；滑到底或本来够宽就把遮罩撤掉
+function syncNavHint() {
+  const max = nav.scrollWidth - nav.clientWidth;
+  nav.classList.toggle('is-scrollable', max > 1 && nav.scrollLeft < max - 1);
+}
+
 function render(animate = false) {
   const r = parseHash();
   state.route = r;
@@ -647,6 +653,11 @@ function aboutView() {
 const res = await fetch('data/photos-__MANIFEST_V__.json', { cache: 'no-cache' });
 state.data = await res.json();
 buildNav();
+syncNavHint();
+nav.addEventListener('scroll', syncNavHint, { passive: true });
+addEventListener('resize', syncNavHint);
+// 字体/中文回退字体加载完宽度会变，再量一次
+if (document.fonts && document.fonts.ready) document.fonts.ready.then(syncNavHint);
 addEventListener('hashchange', () => render(true));
 render(false);
 
