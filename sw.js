@@ -4,7 +4,7 @@
    - 页面本身（/、index.html）：network-first，3 秒不来就用缓存
    - 其他同源 GET：stale-while-revalidate
 */
-const V = '22eeb6c7';
+const V = 'bfcc196b';
 // 两套缓存：外壳随版本换（html/css/js/清单），图片按内容指纹长期留着。
 // 之前的写法是同一个缓存名，每次发布都把图片一起清了，所以"改一次、慢一次"。
 const CACHE = `afterimage-shell-${V}`;
@@ -13,9 +13,9 @@ const PRECACHE = [
   "./",
   "./index.html",
   "./assets/favicon-614fa8ad.svg",
-  "./assets/style-01d40bca.css",
-  "./assets/app-0a6c95e0.js",
-  "./data/photos-bbedf3e1.json"
+  "./assets/style-e43de63f.css",
+  "./assets/app-348b015f.js",
+  "./data/photos-24aeb5e3.json"
 ];
 const IMG_RE = /\/assets\/p\/[^/]+\.(?:avif|webp)$/;
 

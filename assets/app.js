@@ -54,6 +54,12 @@ function buildNav() {
     .join('') + `<a href="#/about" data-slug="about">关于</a>`;
 }
 
+// 导航装不下时右缘淡出，提示还能滑；滑到底或本来够宽就把遮罩撤掉
+function syncNavHint() {
+  const max = nav.scrollWidth - nav.clientWidth;
+  nav.classList.toggle('is-scrollable', max > 1 && nav.scrollLeft < max - 1);
+}
+
 function render(animate = false) {
   const r = parseHash();
   state.route = r;
@@ -644,9 +650,14 @@ function aboutView() {
 /* ---------------- 启动 ---------------- */
 // 清单文件名自带版本号（构建时换掉占位符）。GitHub Pages 的 CDN 不看查询串，
 // 只有换路径才真换：所以用 photos-<hash>.json，不用 ?v=
-const res = await fetch('data/photos-bbedf3e1.json', { cache: 'no-cache' });
+const res = await fetch('data/photos-24aeb5e3.json', { cache: 'no-cache' });
 state.data = await res.json();
 buildNav();
+syncNavHint();
+nav.addEventListener('scroll', syncNavHint, { passive: true });
+addEventListener('resize', syncNavHint);
+// 字体/中文回退字体加载完宽度会变，再量一次
+if (document.fonts && document.fonts.ready) document.fonts.ready.then(syncNavHint);
 addEventListener('hashchange', () => render(true));
 render(false);
 
